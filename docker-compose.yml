@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: paysim
+    ports:
+      - "5432:5432"
+    volumes:
+      - paysim_db:/var/lib/postgresql/data
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/paysim
+      BASE_URL: http://localhost:3000
+      PORT: "3000"
+      CONSOLE_URL: https://jzgapps.github.io/PaySim
+      ADMIN_TOKEN: paga-admin-cambia-esto
+      CALLBACK_SECRET: paga-callback-cambia-esto
+      SMTP_URL: ''
+      SMTP_FROM: no-reply@paysim.test
+      SMTP_FROM_NAME: PaySim
+    ports:
+      - "3000:3000"
+
+volumes:
+  paysim_db:

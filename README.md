@@ -113,6 +113,56 @@ justifiquen un NoSQL.
 | Saldo simulado | 2 × monto a debitar |
 | Moneda | Siempre se liquida en **COP** (TRM del día) |
 
+## Despliegue
+
+### Consola de APIKeys (GitHub Pages) ✅
+
+Ya desplegada: **https://jzgapps.github.io/PaySim** (rama `gh-pages`, solo `site/index.html`).
+Es un sitio estático que habla con la API por `Authorization: Bearer <token>` y CORS
+permisivo. Configura su URL como `CONSOLE_URL` en la API para que el login de Google
+regrese con `#session=...`.
+
+### API (servidor Rust + PostgreSQL)
+
+La API es un servidor Axum que escucha en `$PORT` (default `3000`) y se conecta a una
+base PostgreSQL. No es una función serverless de Vercel: desplázala como servicio web
+estándar (Render, Railway, Fly, VPS o tu propio servidor con Docker).
+
+**Con Docker Compose (local o cualquier host con Docker):**
+
+```bash
+docker compose up -d
+```
+
+Levanta PostgreSQL 18 y la API en `http://localhost:3000`. Luego crea una APIKey desde la
+consola o inserta una directamente en la BD para probar.
+
+**Variables de entorno (`api/.env` → `api/.env.example`):**
+
+| Variable | Ejemplo |
+|---|---|
+| `DATABASE_URL` | `postgres://postgres:pass@host:5432/paysim` |
+| `BASE_URL` | `https://paysim.tudominio.com` |
+| `PORT` | `3000` |
+| `CONSOLE_URL` | `https://jzgapps.github.io/PaySim` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | de Google Cloud Console |
+| `SMTP_URL` | `smtps://...` (vacío = modo demo, OTP en pantalla) |
+| `SMTP_FROM` | `no-reply@paysim.test` |
+| `ADMIN_TOKEN` | para `/v1/admin/*` (cliente Tauri) |
+| `CALLBACK_SECRET` | HMAC para firmar el callback al comercio |
+
+**Sin Docker:** compila con `cargo build --release` en `api/` y ejecuta el binario
+`target/release/payapi` con las variables de entorno. Requiere PostgreSQL accesible
+(Neon, Render DB, o local).
+
+### Despliegue recomendado
+
+| Parte | Donde | Cómo |
+|---|---|---|
+| API + PostgreSQL | Render / Railway / VPS | Docker Compose o binario + `DATABASE_URL` |
+| Consola APIKeys | GitHub Pages | rama `gh-pages` (ya desplegada) |
+| Cliente Windows | TU máquina | `cargo tauri build` desde `client-windows/` |
+
 ## Licencia y aviso
 
 Proyecto de demostración educativa bajo la organización

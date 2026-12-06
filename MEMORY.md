@@ -48,11 +48,11 @@ paysim/
   raw strings SVG con `"#`, `Option<String>` en askama, `build_async` de lettre, `with_font_size`.
 
 ## Pendientes
-- [ ] Consola estática site/ (GH Pages) para crear APIKeys con Google login
-- [ ] README.md (comercial + comparativa de BD) y docs/COMMERCIAL.md
-- [ ] Repo GitHub jzgapps/PaySim + push
-- [ ] Cliente Tauri Windows (solo administración)
-- [ ] Despliegue (Vercel API / GH Pages consola)
+- [x] Consola estática site/ (GH Pages) — https://jzgapps.github.io/PaySim
+- [x] README.md comercial + docs/API.md
+- [x] Repo GitHub jzgapps/PaySim + push (main + gh-pages)
+- [ ] Cliente Tauri Windows (client-windows/) — `npx tauri dev` en segundo plano; verificar al final
+- [x] Despliegue API: api/Dockerfile + docker-compose.yml (servicio web, no serverless de Vercel)
 
 ## Trampas / avisos
 - **Credenciales de prueba local:** PostgreSQL18 local con usuario `postgres` / contraseña `postgres`,

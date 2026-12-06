@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>PaySim — Administración</title>
+<style>
+  :root{--bg:#0b1220;--card:#131c2e;--line:#22304a;--txt:#e6edf7;--mut:#8fa3c0;--acc:#4f8cff;--ok:#22c55e;--bad:#ef4444}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+  header{display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line);background:#0e1730;position:sticky;top:0;z-index:5}
+  .logo{font-size:18px;font-weight:700}.logo span{color:var(--acc)}
+  nav{display:flex;gap:6px;margin-left:12px}
+  nav button{background:transparent;border:1px solid transparent;color:var(--mut);padding:7px 14px;border-radius:8px;font:inherit;cursor:pointer}
+  nav button.on{background:#1a2942;color:var(--txt);border-color:var(--line);font-weight:600}
+  main{padding:20px;max-width:1300px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
+  h1{font-size:18px;margin:0 0 12px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+  input{font:inherit;width:100%;padding:8px 11px;border-radius:8px;border:1px solid var(--line);background:#0b1322;color:var(--txt)}
+  label{display:block;margin-bottom:10px;font-size:12px;color:var(--mut)}
+  .row{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end}
+  button.act{font:inherit;border:0;border-radius:8px;padding:9px 15px;cursor:pointer;background:var(--acc);color:#fff;font-weight:600}
+  .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700}
+  .ok{background:#12341d;color:#4ade80}.bad{background:#3a1414;color:#f87171}.pen{background:#3a2f10;color:#fbbf24}
+  .key{font-family:Consolas,monospace;font-size:12px;color:#9fd0ff}
+  .mut{color:var(--mut)}
+  .err{color:#f87171;font-weight:600}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .stat{background:#0b1322;border:1px solid var(--line);border-radius:10px;padding:14px}
+  .stat b{font-size:24px;display:block}
+  @media(max-width:900px){.row{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Pay<span>Sim</span> · Admin</div>
+  <nav>
+    <button data-v="resumen" class="on">Resumen</button>
+    <button data-v="usuarios">Usuarios</button>
+    <button data-v="apikeys">APIKeys</button>
+    <button data-v="trans">Transacciones</button>
+  </nav>
+  <div style="margin-left:auto" class="mut" id="quien">—</div>
+</header>
+
+<main>
+  <div class="card" id="cfg">
+    <h1>Conexión</h1>
+    <div class="row">
+      <label>URL de la API<input id="api" placeholder="http://localhost:3000"></label>
+      <label>ADMIN_TOKEN<input id="tok" type="password" placeholder="paysim-admin-local-2026"></label>
+      <button class="act" id="btn-conectar">Conectar</button>
+    </div>
+    <div id="cfg-msg" class="mut">Se guarda en este equipo. Necesitas el token configurado en la API (ADMIN_TOKEN).</div>
+  </div>
+
+  <div id="vistas">
+    <!-- RESUMEN -->
+    <section id="v-resumen">
+      <div class="grid3">
+        <div class="stat"><span class="mut">Usuarios</span><b id="s-usuarios">—</b></div>
+        <div class="stat"><span class="mut">APIKeys</span><b id="s-apikeys">—</b></div>
+        <div class="stat"><span class="mut">Transacciones</span><b id="s-trans">—</b></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h1>Últimos pagos</h1>
+        <div id="ultimos"><span class="mut">Conecta para ver.</span></div>
+      </div>
+    </section>
+
+    <!-- USUARIOS -->
+    <section id="v-usuarios" hidden><div class="card"><h1>Personas registradas</h1><div id="t-usuarios"></div></div></section>
+
+    <!-- APIKEYS -->
+    <section id="v-apikeys" hidden><div class="card"><h1>Todas las APIKeys</h1><div id="t-apikeys"></div></div></section>
+
+    <!-- TRANSACCIONES -->
+    <section id="v-trans" hidden>
+      <div class="card">
+        <h1>Historial de transacciones</h1>
+        <div class="row" style="grid-template-columns:1fr auto">
+          <label>Límite<input id="lim" type="number" value="100" min="1" max="500"></label>
+          <button class="act" id="btn-trans">Actualizar</button>
+        </div>
+        <div id="t-trans"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+let API=localStorage.getItem('admin_api')||'http://localhost:3000';
+let TOK=localStorage.getItem('admin_tok')||'';
+
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fecha=t=>new Date(t).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'});
+const cop=n=>('$ '+Number(n).toLocaleString('es-CO'));
+
+async function get(ruta){
+  const r=await fetch(API.replace(/\/+$/,'')+ruta,{headers:{'Authorization':'Bearer '+TOK}});
+  if(!r.ok) throw new Error(r.status===401?'ADMIN_TOKEN inválido':'Error '+r.status);
+  return r.json();
+}
+
+function pill(s){
+  const c=s==='EXITOSO'?'ok':(s==='CANCELADA'?'pen':'bad');
+  return '<span class="pill '+c+'">'+esc(s)+'</span>';
+}
+
+// ---- vistas ----
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  ['resumen','usuarios','apikeys','trans'].forEach(v=>$('#v-'+v).hidden=(v!==b.dataset.v));
+  if(b.dataset.v==='usuarios') cargarUsuarios();
+  if(b.dataset.v==='apikeys') cargarApikeys();
+  if(b.dataset.v==='trans') cargarTrans();
+});
+
+async function cargarResumen(){
+  const [u,k,t]=await Promise.all([get('/v1/admin/users'),get('/v1/admin/apikeys'),get('/v1/admin/transactions?limit=10')]);
+  $('#s-usuarios').textContent=u.length;
+  $('#s-apikeys').textContent=k.length;
+  $('#s-trans').textContent=t.length;
+  $('#ultimos').innerHTML=tabla(t,['reference','status','amount_cop','merchant_name','customer_name','created_at'],
+    {status:v=>pill(v),amount_cop:v=>cop(v),created_at:v=>fecha(v)});
+}
+
+async function cargarUsuarios(){
+  const u=await get('/v1/admin/users');
+  $('#t-usuarios').innerHTML=tabla(u,['email','name','apikeys','created_at'],{created_at:v=>fecha(v)});
+}
+
+async function cargarApikeys(){
+  const k=await get('/v1/admin/apikeys');
+  $('#t-apikeys').innerHTML=tabla(k,['user_email','app_name','key','merchant_name','months','revoked','expires_at'],
+    {key:v=>'<span class="key">'+esc(v)+'</span>',
+     revoked:v=>v?'<span class="pill bad">Revocada</span>':'<span class="pill ok">Activa</span>',
+     expires_at:v=>fecha(v)});
+}
+
+async function cargarTrans(){
+  const n=parseInt($('#lim').value,10)||100;
+  const t=await get('/v1/admin/transactions?limit='+n);
+  $('#t-trans').innerHTML=tabla(t,['reference','status','amount_cop','currency','merchant_name','customer_name','doc_number','bank','created_at'],
+    {status:v=>pill(v),amount_cop:v=>cop(v),created_at:v=>fecha(v)});
+}
+
+function tabla(filas,cols,fmt){
+  if(!filas.length) return '<p class="mut">Sin datos.</p>';
+  const cab=cols.map(c=>'<th>'+c.replace(/_/g,' ')+'</th>').join('');
+  const body=filas.map(f=>'<tr>'+cols.map(c=>{
+    const v=f[c]; const g=fmt&&fmt[c];
+    return '<td>'+(g?g(v):esc(v==null?'—':v))+'</td>';
+  }).join('')+'</tr>').join('');
+  return '<div style="overflow:auto"><table><thead><tr>'+cab+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+}
+
+$('#btn-conectar').onclick=async ()=>{
+  API=$('#api').value.trim(); TOK=$('#tok').value.trim();
+  localStorage.setItem('admin_api',API); localStorage.setItem('admin_tok',TOK);
+  $('#cfg-msg').innerHTML='<span class="mut">Conectando…</span>';
+  try{
+    await get('/v1/admin/users?limit=1');
+    $('#cfg-msg').innerHTML='<span style="color:#4ade80;font-weight:600">Conectado ✓</span>';
+    $('#quien').textContent=API;
+    await cargarResumen();
+  }catch(e){
+    $('#cfg-msg').innerHTML='<span class="err">'+esc(e.message)+'</span>';
+  }
+};
+
+// arranque
+$('#api').value=API; $('#tok').value=TOK;
+if(TOK) $('#btn-conectar').click();
+</script>
+</body>
+</html>
