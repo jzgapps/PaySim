@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1
 FROM rust:1.100-slim AS builder
-WORKDIR /build
+WORKDIR /build/api
 RUN apt-get update && apt-get install -y --no-install-recommends \
         pkg-config libssl-dev && rm -rf /var/lib/apt/lists/*
 COPY . .
-RUN cargo build --release --manifest-path api/Cargo.toml --bin payapi
+RUN cargo build --release --bin payapi
 
 FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
