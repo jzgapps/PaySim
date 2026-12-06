@@ -253,17 +253,19 @@ function pintar(keys){
   t.querySelectorAll('[data-editar]').forEach(b=>b.onclick=()=>{
     const id = b.dataset.editar;
     const msg = [
-      'Solicitud de cambios en APIKey - PaySim',
-      '========================================',
+      'SOLICITUD DE CAMBIOS EN APIKEY - PAYSIM',
+      '=======================================',
       '',
-      'APIKey ID: ' + id,
-      'Nombre de la app: ' + (b.dataset.app||''),
-      'URL de callback: ' + (b.dataset.cb||''),
-      'Comercio: ' + (b.dataset.mname||''),
-      'ID de comercio: ' + (b.dataset.mid||''),
-      'Estado actual: ' + (b.dataset.revoked==='true' ? 'Revocada' : 'Activa'),
+      'ID de la APIKey: ' + id,
       '',
-      'Solicitud: Modificar los datos de esta APIKey o revocarla según se indique.',
+      'Datos actuales:',
+      '  • Nombre de la app: ' + (b.dataset.app||''),
+      '  • URL de callback: ' + (b.dataset.cb||''),
+      '  • Comercio: ' + (b.dataset.mname||''),
+      '  • ID de comercio: ' + (b.dataset.mid||''),
+      '  • Estado: ' + (b.dataset.revoked==='true' ? 'Revocada' : 'Activa'),
+      '',
+      'Solicitud: Modificar los datos de esta APIKey según se indique.',
       '',
       'Gracias.',
     ].join('\n');
