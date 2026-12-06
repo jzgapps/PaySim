@@ -248,7 +248,7 @@ function pintar(keys){
         '<td>'+vence+'</td>'+
         '<td>'+(act?'<span class="pill ok">Activa</span>':'<span class="pill bad">Revocada/Vencida</span>')+'</td>'+
         '<td><button class="sec" data-copiar="'+esc(k.key)+'" title="Copiar clave">Copiar</button> '+
-            (act?'<button class="sec" data-editar="'+k.id+'" title="Editar">Editar</button> '+
+            (act?'<button class="sec" data-editar="'+k.id+'" data-app="'+esc(k.app_name)+'" data-cb="'+esc(k.callback_url)+'" data-mname="'+esc(k.merchant_name)+'" data-mid="'+esc(k.merchant_id)+'" data-rev="'+k.revoked+'" title="Editar">Editar</button> '+
                  '<button class="danger" data-rev="'+k.id+'" title="Revocar">Revocar</button>':'<span class="mut">—</span>')+'</td>'+
       '</tr>';
     }).join('')+'</tbody></table>';
@@ -258,17 +258,14 @@ function pintar(keys){
   });
   t.querySelectorAll('[data-editar]').forEach(b=>b.onclick=()=>{
     const id = b.dataset.editar;
-    // Obtener los valores actuales de la APIKey desde la API
-    api('GET','/v1/apikeys/'+id).then(k=>{
-      $('#mak-id').value=k.id;
-      $('#mak-app').value=k.app_name;
-      $('#mak-cb').value=k.callback_url;
-      $('#mak-mname').value=k.merchant_name;
-      $('#mak-mid').value=k.merchant_id;
-      $('#mak-rev').checked=k.revoked;
-      $('#mak-msg').textContent='';
-      abrir('modal-apikey');
-    }).catch(e=>toast(e.message));
+    $('#mak-id').value=id;
+    $('#mak-app').value=b.dataset.app||'';
+    $('#mak-cb').value=b.dataset.cb||'';
+    $('#mak-mname').value=b.dataset.mname||'';
+    $('#mak-mid').value=b.dataset.mid||'';
+    $('#mak-rev').checked=b.dataset.rev==='true';
+    $('#mak-msg').textContent='';
+    abrir('modal-apikey');
   });
   t.querySelectorAll('[data-rev]').forEach(b=>b.onclick=async()=>{
     if (!confirm('¿Revocar esta APIKey? Dejará de funcionar de inmediato.')) return;
