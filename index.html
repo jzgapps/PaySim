@@ -7,9 +7,11 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
   :root{--bg:#0b1220;--card:#131c2e;--line:#22304a;--txt:#e6edf7;--mut:#8fa3c0;--acc:#4f8cff;--ok:#22c55e;--bad:#ef4444}
+  body.dark{--bg:#0b1220;--card:#131c2e;--line:#22304a;--txt:#e6edf7;--mut:#8fa3c0;--input-bg:#0b1322;--input-border:#22304a}
+  body.light{--bg:#f5f7fa;--card:#ffffff;--line:#e2e8f0;--txt:#1e293b;--mut:#64748b;--input-bg:#fff;--input-border:#cbd5e1}
   *{box-sizing:border-box}
   body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt)}
-  header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--line);background:#0e1730}
+  header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--line);background:var(--bg)}
   .logo{font-size:20px;font-weight:700;letter-spacing:.5px}
   .logo span{color:var(--acc)}
   main{max-width:960px;margin:0 auto;padding:24px}
@@ -20,8 +22,10 @@
   button{font:inherit;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--acc);color:#fff;font-weight:600}
   button.ghost{background:transparent;border:1px solid var(--line);color:var(--mut)}
   button.danger{background:transparent;border:1px solid var(--bad);color:var(--bad);padding:5px 10px;font-size:13px}
+  button.sec{background:transparent;border:1px solid var(--line);color:var(--mut);padding:5px 10px;font-size:12px}
+  button.sec:hover{border-color:var(--acc);color:var(--acc)}
   button:disabled{opacity:.5;cursor:not-allowed}
-  input,select{font:inherit;width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:#0b1322;color:var(--txt)}
+  input,select{font:inherit;width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--txt)}
   label{display:block;margin-bottom:12px;font-size:13px;color:var(--mut)}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:640px){.row{grid-template-columns:1fr}}
@@ -31,18 +35,32 @@
   .key{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#9fd0ff;word-break:break-all}
   .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
   .ok{background:#12341d;color:#4ade80}.bad{background:#3a1414;color:#f87171}
+  .err{color:#f87171;font-weight:600}
   .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d4ed8;padding:10px 18px;border-radius:8px;font-weight:600;box-shadow:0 6px 24px #0008}
   .hidden{display:none}
   a{color:var(--acc)}
   .user{display:flex;align-items:center;gap:10px}
   .user img{width:32px;height:32px;border-radius:50%}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .theme-toggle{background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--mut);font-size:14px;cursor:pointer}
+  .theme-toggle:hover{border-color:var(--acc);color:var(--acc)}
+  /* Modal editar APIKey */
+  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;align-items:center;justify-content:center}
+  .modal.open{display:flex}
+  .modal .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;min-width:360px;max-width:520px;width:90%}
+  .modal h2{margin:0 0 16px;font-size:17px}
+  .modal .row{grid-template-columns:1fr;gap:12px}
+  .modal .btns{display:flex;gap:10px;margin-top:18px}
+  .modal button.act{flex:1}
+  .modal button.sec{flex:1}
+  .close{position:absolute;top:14px;right:18px;background:none;border:none;color:var(--mut);cursor:pointer;font-size:16px}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">Pay<span>Sim</span> · Consola</div>
   <div id="sesion" class="hidden user"></div>
+  <button id="theme-toggle" class="theme-toggle" title="Cambiar tema claro/oscuro">☀️</button>
 </header>
 
 <main>
@@ -107,6 +125,37 @@
     </div>
   </section>
 </main>
+
+<!-- Modal: Editar APIKey -->
+<div id="modal-apikey" class="modal">
+  <div class="panel">
+    <button class="close" onclick="cerrar('modal-apikey')">&times;</button>
+    <h2>Editar APIKey</h2>
+    <div class="row">
+      <label>ID<input id="mak-id" readonly></label>
+    </div>
+    <div class="row">
+      <label>Nombre de la app<input id="mak-app"></label>
+    </div>
+    <div class="row">
+      <label>URL de callback<input id="mak-cb" placeholder="https://tutienda.com/pse/retorno"></label>
+    </div>
+    <div class="row">
+      <label>Nombre del comercio<input id="mak-mname"></label>
+    </div>
+    <div class="row">
+      <label>ID del comercio<input id="mak-mid"></label>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="mak-rev"> <span class="mut">Revocada</span></label>
+    </div>
+    <div class="btns">
+      <button class="sec" onclick="cerrar('modal-apikey')">Cancelar</button>
+      <button class="act" id="mak-guardar">Guardar cambios</button>
+    </div>
+    <div id="mak-msg" class="mut" style="margin-top:10px"></div>
+  </div>
+</div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -188,24 +237,42 @@ function pintar(keys){
   const t = $('#tabla');
   if (!keys.length){ t.innerHTML='<p class="mut">Aún no tienes APIKeys. Crea la primera arriba.</p>'; return; }
   t.innerHTML = '<table><thead><tr>'+
-    '<th>App</th><th>Clave</th><th>Comercio</th><th>Vence</th><th>Estado</th><th></th>'+
+    '<th>App</th><th>Clave</th><th>Comercio</th><th>Vence</th><th>Estado</th><th>Acciones</th>'+
     '</tr></thead><tbody>'+keys.map(k=>{
       const vence = new Date(k.expires_at).toLocaleDateString('es-CO');
       const act = !k.revoked && new Date(k.expires_at)>new Date();
       return '<tr>'+
         '<td><b>'+esc(k.app_name)+'</b><div class="mut" style="font-size:12px">'+k.months+' mes(es)</div></td>'+
         '<td class="key">'+esc(k.key)+'</td>'+
-        '<td>'+esc(k.merchant_name||'—')+(k.merchant_id?'<div class="mut" style="font-size:12px">'+esc(k.merchant_id)+'</div>':'')+
-            (k.callback_url?'<div class="mut" style="font-size:12px;word-break:break-all">'+esc(k.callback_url)+'</div>':'')+'</td>'+
+        '<td>'+esc(k.merchant_name||'—')+(k.merchant_id?'<div class="mut" style="font-size:12px">'+esc(k.merchant_id)+'</div>':'')+(k.callback_url?'<div class="mut" style="font-size:12px;word-break:break-all">'+esc(k.callback_url)+'</div>':'')+'</td>'+
         '<td>'+vence+'</td>'+
         '<td>'+(act?'<span class="pill ok">Activa</span>':'<span class="pill bad">Revocada/Vencida</span>')+'</td>'+
-        '<td><button class="ghost" data-copiar="'+esc(k.key)+'">Copiar</button> '+
-            (act?'<button class="danger" data-rev="'+k.id+'">Revocar</button>':'')+'</td>'+
+        '<td><button class="sec" data-copiar="'+esc(k.key)+'" title="Copiar clave">Copiar</button> '+
+            (act?'<button class="sec" data-editar="'+k.id+'" title="Editar">Editar</button> '+
+                 '<button class="danger" data-rev="'+k.id+'" title="Revocar">Revocar</button>':'<span class="mut">—</span>')+'</td>'+
       '</tr>';
     }).join('')+'</tbody></table>';
 
   t.querySelectorAll('[data-copiar]').forEach(b=>b.onclick=()=>{
     navigator.clipboard.writeText(b.dataset.copiar).then(()=>toast('APIKey copiada'));
+  });
+  t.querySelectorAll('[data-editar]').forEach(b=>b.onclick=()=>{
+    const id = b.dataset.editar;
+    const tr = b.closest('tr');
+    const app = tr.children[0].textContent.trim();
+    const cb = tr.children[2].querySelector('.mut')?.textContent?.trim() || '';
+    const mname = tr.children[2].textContent.trim().replace(/\s+\([^)]+\)$/,'').replace(k.merchant_id||'','').trim();
+    // Obtener los valores actuales de la APIKey desde la tabla (más simple: consultar la API)
+    api('GET','/v1/apikeys/'+id).then(k=>{
+      $('#mak-id').value=k.id;
+      $('#mak-app').value=k.app_name;
+      $('#mak-cb').value=k.callback_url;
+      $('#mak-mname').value=k.merchant_name;
+      $('#mak-mid').value=k.merchant_id;
+      $('#mak-rev').checked=k.revoked;
+      $('#mak-msg').textContent='';
+      abrir('modal-apikey');
+    }).catch(e=>toast(e.message));
   });
   t.querySelectorAll('[data-rev]').forEach(b=>b.onclick=async()=>{
     if (!confirm('¿Revocar esta APIKey? Dejará de funcionar de inmediato.')) return;
@@ -213,6 +280,9 @@ function pintar(keys){
     catch(e){ toast(e.message); }
   });
 }
+
+function abrir(id){ document.getElementById(id).classList.add('open'); }
+function cerrar(id){ document.getElementById(id).classList.remove('open'); }
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
@@ -233,6 +303,22 @@ $('#btn-crear').onclick = async ()=>{
     await cargar();
     navigator.clipboard && navigator.clipboard.writeText(k.key);
   }catch(e){ toast(e.message); }
+};
+
+$('#mak-guardar').onclick = async ()=>{
+  const id=$('#mak-id').value;
+  const body={
+    app_name:$('#mak-app').value.trim(),
+    callback_url:$('#mak-cb').value.trim(),
+    merchant_name:$('#mak-mname').value.trim(),
+    merchant_id:$('#mak-mid').value.trim(),
+    revoked:$('#mak-rev').checked
+  };
+  try{
+    await api('PATCH','/v1/apikeys/'+encodeURIComponent(id),body);
+    $('#mak-msg').innerHTML='<span style="color:#4ade80">Guardado ✓</span>';
+    setTimeout(()=>{ cerrar('modal-apikey'); await cargar(); },800);
+  }catch(e){ $('#mak-msg').innerHTML='<span class="err">'+esc(e.message)+'</span>'; }
 };
 
 $('#lnk-docs').onclick = e=>{ e.preventDefault(); location.href = apiBase()+'/docs/API.md'; };
@@ -256,6 +342,20 @@ function ejemplo(){
   }
   $('#v-login').classList.remove('hidden');
 })();
+
+// --- Tema claro/oscuro (oscuro por defecto) ---
+const themeToggle = $('#theme-toggle');
+const htmlEl = document.documentElement;
+const savedTheme = localStorage.getItem('theme');
+const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+const isDark = savedTheme === 'light' ? false : (savedTheme === 'dark' ? true : prefersDark);
+if (!isDark) htmlEl.classList.add('light');
+themeToggle.textContent = isDark ? '☀️' : '🌙';
+themeToggle.onclick = () => {
+  const nowLight = htmlEl.classList.toggle('light');
+  localStorage.setItem('theme', nowLight ? 'light' : 'dark');
+  themeToggle.textContent = nowLight ? '🌙' : '☀️';
+};
 </script>
 </body>
 </html>
