@@ -102,7 +102,6 @@ pub fn generar(bank: &Bank, txn: &TxnRow, fecha: &str) -> anyhow::Result<Vec<u8>
     doc.set_page_decorator(decorator);
 
     let center = Alignment::Center;
-    let left = Alignment::Left;
 
     // Encabezado con nombre del banco y línea separadora
     let bank_style = Style::new().with_font_size(17).bold();

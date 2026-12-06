@@ -35,6 +35,7 @@ pub struct AdminUser {
     pub picture: String,
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub apikeys: i32,
+    pub deleted_at: Option<chrono::DateTime<chrono::Utc>>,
 }
 
 /// GET /v1/admin/users — personas registradas (req. 18).
@@ -44,7 +45,7 @@ pub async fn admin_users(State(st): State<AppState>, headers: HeaderMap) -> Resp
     }
     let rows = sqlx::query_as::<_, AdminUser>(
         "SELECT u.id, u.email, u.name, u.picture, u.created_at, \
-         (SELECT count(*)::int FROM api_keys k WHERE k.user_id = u.id) AS apikeys \
+         (SELECT count(*)::int FROM api_keys k WHERE k.user_id = u.id) AS apikeys, u.deleted_at \
          FROM users u ORDER BY u.created_at DESC",
     )
     .fetch_all(&st.pool)
@@ -56,6 +57,53 @@ pub async fn admin_users(State(st): State<AppState>, headers: HeaderMap) -> Resp
             (StatusCode::INTERNAL_SERVER_ERROR, "error consultando").into_response()
         }
     }
+}
+
+/// DELETE /v1/admin/users/{id} — baja reversible; revoca sus APIKeys y conserva transacciones.
+pub async fn admin_delete_user(
+    State(st): State<AppState>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> Response {
+    if !es_admin(&st, &headers) {
+        return no_admin();
+    }
+    let Ok(id) = uuid::Uuid::parse_str(&id) else {
+        return (StatusCode::BAD_REQUEST, "id inválido").into_response();
+    };
+    let mut tx = match st.pool.begin().await {
+        Ok(tx) => tx,
+        Err(e) => {
+            tracing::error!("delete user transaction: {e}");
+            return (StatusCode::INTERNAL_SERVER_ERROR, "error eliminando usuario").into_response();
+        }
+    };
+    let user = sqlx::query("UPDATE users SET deleted_at=COALESCE(deleted_at, now()) WHERE id=$1 RETURNING id")
+        .bind(id).fetch_optional(&mut *tx).await;
+    let Some(_) = (match user {
+        Ok(row) => row,
+        Err(e) => {
+            tracing::error!("delete user: {e}");
+            return (StatusCode::INTERNAL_SERVER_ERROR, "error eliminando usuario").into_response();
+        }
+    }) else {
+        return (StatusCode::NOT_FOUND, "Usuario no encontrado").into_response();
+    };
+    if let Err(e) = sqlx::query("UPDATE api_keys SET revoked=true WHERE user_id=$1")
+        .bind(id).execute(&mut *tx).await {
+        tracing::error!("revoke user keys: {e}");
+        return (StatusCode::INTERNAL_SERVER_ERROR, "error revocando APIKeys").into_response();
+    }
+    if let Err(e) = sqlx::query("DELETE FROM sessions WHERE user_id=$1")
+        .bind(id).execute(&mut *tx).await {
+        tracing::error!("delete user sessions: {e}");
+        return (StatusCode::INTERNAL_SERVER_ERROR, "error cerrando sesiones").into_response();
+    }
+    if let Err(e) = tx.commit().await {
+        tracing::error!("commit delete user: {e}");
+        return (StatusCode::INTERNAL_SERVER_ERROR, "error eliminando usuario").into_response();
+    }
+    (StatusCode::NO_CONTENT, "").into_response()
 }
 
 #[derive(Serialize, sqlx::FromRow)]

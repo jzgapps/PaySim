@@ -166,7 +166,7 @@ pub async fn google_callback(
 
     let user = sqlx::query_as::<_, UserRow>(
         "INSERT INTO users (google_sub, email, name, picture) VALUES ($1,$2,$3,$4) \
-         ON CONFLICT (google_sub) DO UPDATE SET email = EXCLUDED.email, name = EXCLUDED.name, picture = EXCLUDED.picture \
+         ON CONFLICT (google_sub) DO UPDATE SET email = EXCLUDED.email, name = EXCLUDED.name, picture = EXCLUDED.picture, deleted_at = NULL \
          RETURNING *",
     )
     .bind(sub)

@@ -114,3 +114,5 @@ paysim/
 - 2026-12-06: paysim-frontend index.html: eliminado el JS huérfano de 'actualizar callback' (la sección ya no existía en el HTML y lanzaba TypeError onclick null).
 
 - 2026-12-06: Favicon PaySim en todas las páginas: <link rel=icon> añadido a bank_base.html (faltaba) y ruta /favicon.ico (mismo SVG) para endpoints sin HTML (JSON/PDF).
+
+- 2026-12-06: Panel Tauri: eliminación reversible de usuarios. DELETE /v1/admin/users/{id} marca users.deleted_at, revoca APIKeys, cierra sesiones y conserva transacciones; login/APIKey rechazan usuarios eliminados. Migración 0002. Se añadieron manuales docs/DEPLOYMENT.md, API-SETUP.md, FRONTEND-PRUEBA.md, ADMINISTRATION.md y ALTERNATIVE-HOSTING.md; README enlaza todos. render.yaml documenta SMTP_USER/PASSWORD y ADMIN_EMAIL. Verificación local: cargo test 5/5, DELETE 204, deleted=t, revoked=t, historial=1. Tauri build completado: MSI y NSIS.

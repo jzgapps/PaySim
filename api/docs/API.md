@@ -196,6 +196,8 @@ Todas usan `Authorization: Bearer $ADMIN_TOKEN`:
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/v1/admin/users` | Personas registradas + nº de APIKeys. |
+| PATCH | `/v1/admin/users/{id}` | Edita nombre y correo. |
+| DELETE | `/v1/admin/users/{id}` | Baja reversible: revoca APIKeys, cierra sesiones y conserva transacciones. |
 | GET | `/v1/admin/apikeys` | Todas las APIKeys con su dueño. |
 | PATCH | `/v1/admin/apikeys/{id}` | Edita callback/comercio/estado. |
 | GET | `/v1/admin/transactions?limit=100` | Historial de transacciones. |

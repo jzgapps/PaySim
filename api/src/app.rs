@@ -55,7 +55,7 @@ pub fn router(state: AppState) -> Router {
         .route("/v1/payments/{referencia}", get(crate::handlers::get_payment))
         // Administración (cliente Windows Tauri)
         .route("/v1/admin/users", get(crate::handlers::admin_users))
-        .route("/v1/admin/users/{id}", patch(crate::handlers::admin_update_user))
+        .route("/v1/admin/users/{id}", patch(crate::handlers::admin_update_user).delete(crate::handlers::admin_delete_user))
         .route("/v1/admin/apikeys", get(crate::handlers::admin_apikeys))
         .route("/v1/admin/apikeys/{id}", patch(crate::handlers::admin_update_apikey))
         .route("/v1/admin/transactions", get(crate::handlers::admin_transactions))

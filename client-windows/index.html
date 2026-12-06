@@ -245,9 +245,16 @@ async function cargarResumen(){
 
 async function cargarUsuarios(){
   const u=await get('/v1/admin/users');
-  $('#t-usuarios').innerHTML=tabla(u,['email','name','apikeys','created_at','accion'],
+    $('#t-usuarios').innerHTML=tabla(u,['email','name','apikeys','created_at','estado','accion'],
     {created_at:v=>fecha(v),
-     accion:(v,f)=>`<button class="sec" onclick="abrirUser('${esc(f.id)}','${esc(f.name)}','${esc(f.email)}')">Editar</button>`});
+     estado:(v,f)=>f.deleted_at?'<span class="pill bad">Eliminado</span>':'<span class="pill ok">Activo</span>',
+     accion:(v,f)=>f.deleted_at?'—':`<button class="sec" onclick="abrirUser('${esc(f.id)}','${esc(f.name)}','${esc(f.email)}')">Editar</button> <button class="sec danger" onclick="eliminarUser('${esc(f.id)}','${esc(f.email)}')">Eliminar</button>`});
+}
+
+async function eliminarUser(id,email){
+  if(!confirm('¿Eliminar '+email+'? Sus APIKeys serán revocadas y sus transacciones se conservarán.')) return;
+  try{ await req('DELETE','/v1/admin/users/'+encodeURIComponent(id)); await cargarUsuarios(); alert('Usuario eliminado y APIKeys revocadas.'); }
+  catch(e){ alert('No se pudo eliminar: '+e.message); }
 }
 
 async function cargarApikeys(){

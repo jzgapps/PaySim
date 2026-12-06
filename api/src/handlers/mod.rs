@@ -78,7 +78,7 @@ pub async fn usuario_de_sesion(st: &AppState, headers: &HeaderMap) -> Option<Use
     let token = bearer(headers)?;
     sqlx::query_as::<_, UserRow>(
         "SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id \
-         WHERE s.token = $1 AND s.expires_at > now()",
+         WHERE s.token = $1 AND s.expires_at > now() AND u.deleted_at IS NULL",
     )
     .bind(&token)
     .fetch_optional(&st.pool)
@@ -89,7 +89,7 @@ pub async fn usuario_de_sesion(st: &AppState, headers: &HeaderMap) -> Option<Use
 
 pub async fn apikey_por_header(st: &AppState, headers: &HeaderMap) -> Option<ApiKeyRow> {
     let key = apikey_header(headers)?;
-    sqlx::query_as::<_, ApiKeyRow>("SELECT * FROM api_keys WHERE key = $1")
+    sqlx::query_as::<_, ApiKeyRow>("SELECT k.* FROM api_keys k JOIN users u ON u.id=k.user_id WHERE k.key = $1 AND u.deleted_at IS NULL AND k.revoked=false")
         .bind(&key)
         .fetch_optional(&st.pool)
         .await

@@ -58,6 +58,14 @@ curl -X POST http://localhost:3000/v1/payments \
 
 Abre `payment_url` y sigue el flujo completo. **Documentación de la API: [`api/docs/API.md`](api/docs/API.md).**
 
+## Manuales para desarrolladores
+
+- [Despliegue completo](docs/DEPLOYMENT.md)
+- [Configuración de la API](docs/API-SETUP.md)
+- [Frontend de prueba](docs/FRONTEND-PRUEBA.md)
+- [Administración](docs/ADMINISTRATION.md)
+- [Servicios alternativos](docs/ALTERNATIVE-HOSTING.md)
+
 ---
 
 ## Componentes
