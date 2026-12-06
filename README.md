@@ -56,7 +56,7 @@ curl -X POST http://localhost:3000/v1/payments \
 # → { "payment_url": "http://localhost:3000/pago/XXXXXXXXXX", ... }
 ```
 
-Abre `payment_url` y sigue el flujo completo. **Documentación de la API: [`docs/API.md`](docs/API.md).**
+Abre `payment_url` y sigue el flujo completo. **Documentación de la API: [`api/docs/API.md`](api/docs/API.md).**
 
 ---
 

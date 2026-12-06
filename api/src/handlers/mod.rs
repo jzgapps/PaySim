@@ -51,7 +51,7 @@ pub async fn api_doc() -> Response {
             axum::http::header::CONTENT_TYPE,
             "text/markdown; charset=utf-8",
         )],
-        include_str!("../../../docs/API.md"),
+        include_str!("../../docs/API.md"),
     )
         .into_response()
 }
