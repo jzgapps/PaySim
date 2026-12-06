@@ -317,7 +317,7 @@ $('#mak-guardar').onclick = async ()=>{
   try{
     await api('PATCH','/v1/apikeys/'+encodeURIComponent(id),body);
     $('#mak-msg').innerHTML='<span style="color:#4ade80">Guardado ✓</span>';
-    setTimeout(()=>{ cerrar('modal-apikey'); await cargar(); },800);
+    setTimeout(()=>{ cerrar('modal-apikey'); cargar(); },800);
   }catch(e){ $('#mak-msg').innerHTML='<span class="err">'+esc(e.message)+'</span>'; }
 };
 
