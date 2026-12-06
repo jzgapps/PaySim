@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}PaySim{% endblock %}</title>
+<style>
+{{ bank.css | safe }}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:#16181d}
+.bank-topbar{display:flex;justify-content:space-between;font-size:12px;padding:6px 24px}
+.bank-header{padding:14px 24px}
+.bh-inner{max-width:1020px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.bh-user{font-size:13px;color:#4b5563;text-align:right}
+.bh-user b{color:#111}
+.bank-nav{padding:0 24px;border-bottom:1px solid rgba(0,0,0,.07)}
+.bank-nav a{display:inline-block;padding:12px 14px;text-decoration:none;font-size:14px}
+.bank-main{max-width:1020px;margin:22px auto;padding:0 16px}
+.bank-foot{max-width:1020px;margin:34px auto 44px;padding:0 16px;font-size:12px;color:#6b7280;text-align:center;line-height:1.6}
+.card{background:#fff;padding:22px;margin-bottom:16px}
+h1{font-size:21px;margin:0 0 6px}
+h2{font-size:16px;margin:20px 0 10px}
+.muted{color:#6b7280;font-size:13px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:13px;font-weight:bold;color:#374151;margin:12px 0 5px}
+input{width:100%;padding:11px 13px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;background:#fff}
+input:focus{outline:2px solid var(--brand);border-color:var(--brand)}
+.btn{display:inline-block;padding:12px 24px;border-radius:var(--radius);border:0;font-size:15px;font-weight:bold;cursor:pointer;text-decoration:none;text-align:center}
+.btn-block{display:block;width:100%}
+.btn-ghost{background:#fff;color:#374155;border:1px solid #cbd5e1}
+.error{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+.okbox{background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+.demo{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+.ro{display:flex;justify-content:space-between;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;padding:11px 14px;font-size:14px;color:#374151;margin-bottom:8px}
+.ro b{color:#111}
+.badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;font-weight:bold}
+.saldo-card{border-radius:var(--radius);padding:22px;color:#fff;margin-bottom:16px}
+.saldo-card .lbl{font-size:13px;opacity:.85}
+.saldo-card .val{font-size:34px;font-weight:bold;margin:6px 0 2px}
+.saldo-card .sub{font-size:12px;opacity:.8}
+.actions{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+.amount-line{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid #eef2f7;font-size:15px}
+.amount-line .v{font-size:24px;font-weight:bold}
+.success-ring{width:86px;height:86px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:8px auto 14px;color:#fff;font-size:44px}
+.center{text-align:center}
+.receipt{border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;margin-top:16px}
+.receipt .rt{background:#111827;color:#fff;text-align:center;padding:12px;font-weight:bold}
+.receipt .rb{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:18px}
+.receipt .k{font-size:12px;color:#6b7280}
+.receipt .v{font-size:15px;font-weight:bold;color:#111;margin-top:3px}
+.otp-input{text-align:center;font-size:30px;letter-spacing:12px;font-weight:bold;padding:14px}
+@media (max-width:640px){.row2,.receipt .rb{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="bank-topbar"><span>🔒 Portal simulado con fines educativos — no uses datos reales</span><span>{{ bank.portal }} · Seguridad</span></div>
+<header class="bank-header">
+  <div class="bh-inner">
+    <div>{{ bank.logo | safe }}</div>
+    <div class="bh-user">{% block header_right %}{% endblock %}</div>
+  </div>
+</header>
+<nav class="bank-nav">{% for n in bank.nav %}<a href="#">{{ n }}</a>{% endfor %}</nav>
+<main class="bank-main">{% block bank_content %}{% endblock %}</main>
+<footer class="bank-foot">{{ bank.footer }}</footer>
+</body>
+</html>

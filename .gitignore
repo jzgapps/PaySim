@@ -1,0 +1,15 @@
+# Rust
+api/target/
+*.pdb
+
+# Entorno (nunca subir credenciales)
+api/.env
+.env
+
+# Node / Tauri
+node_modules/
+client-windows/src-tauri/target/
+
+# Sistema
+Thumbs.db
+.DS_Store

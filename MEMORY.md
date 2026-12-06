@@ -1,0 +1,65 @@
+# MEMORY — PaySim
+
+## Qué es
+Pasarela de pagos **simulada** estilo PSE escrita 100% en Rust. Los comercios consumen una API
+con APIKey; el pagador es redirigido a un portal bancario simulado (5 bancos colombianos) donde
+"paga" con saldo falso (2× el monto) y valida con OTP por email; al final se redirige a la
+URL de callback del comercio con el estado.
+
+> **Aviso**: es un simulador educativo/de demo. No moverá dinero real y no debe usarse en producción
+> con datos reales de terceros.
+
+## Estructura
+```
+paysim/
+├── AGENTS.md            # reglas (leer antes de tocar)
+├── MEMORY.md            # este archivo
+├── README.md            # doc comercial + técnica (pendiente)
+├── docs/                # API.md, COMMERCIAL.md (pendiente)
+├── api/                 # workspace Cargo: servidor Axum (API + consola + bancos)
+│   ├── Cargo.toml
+│   ├── migrations/      # SQLx migrations
+│   └── src/
+├── site/                # consola de APIKeys estática (GH Pages) (pendiente)
+├── client-windows/      # app Tauri de administración (pendiente)
+└── recibos/             # MUESTRAS originales del usuario (NO borrar)
+    ├── recibo_bancolombia.jpg
+    └── recibo_bbva.jpg
+```
+
+## Decisiones tomadas (2026-12-05)
+- **PostgreSQL** sobre Mongo/MySQL (integridad relacional usuarios→apikey→transacciones; nativo en Vercel vía Neon).
+- **Bancos**: Bancolombia, BBVA, Davivienda, Banco de Bogotá, Banco Popular.
+- **OAuth2 Google**: el usuario SÍ tiene Client ID/Secret reales (variables de entorno).
+- **OTP solo por email SMTP** (decisión explícita del usuario que reemplaza el flujo SMS→WhatsApp→QR→email del enunciado original).
+- **Cliente Windows**: Tauri (solo administración del dueño, no de los clientes).
+- **Login bancario dinámico**: usuario = contraseña = número de cédula del payload.
+- **Saldo simulado** = 2 × monto a debitar. **Divisa** siempre COP; si el payload trae otra moneda se convierte a COP con TRM (API gratuita).
+- **Comercio** (nombre/id) viene en el payload o en la configuración de la APIKey; se muestra en el portal del banco y en el recibo PDF.
+
+## Historial de cambios
+- 2026-12-05: Proyecto creado desde cero; alcance y decisiones confirmadas con el usuario.
+- 2026-12-06: **Backend completo y probado de punta a punta.** Workspace `api/` (Axum+SQLx+Postgres),
+  migración `0001_init`, OAuth2 Google (PKCE), APIKeys, `POST/GET /v1/payments`, flujo de pago en
+  5 portales bancarios simulados, OTP por email (SMTP real o demo en pantalla), TRM vía
+  open.er-api.com (probado:25,5 USD → $88.404 COP), recibo PDF (genpdf + fuentes built-in,
+  ~670KB), callback firmado HMAC-SHA256, endpoints admin. `cargo test`:5/5. DB local `paysim`
+  (postgres:postgres). Bugs corregidos: SMTP_URL vacío, cuenta_de_documento con9 dígitos (panic),
+  raw strings SVG con `"#`, `Option<String>` en askama, `build_async` de lettre, `with_font_size`.
+
+## Pendientes
+- [ ] Consola estática site/ (GH Pages) para crear APIKeys con Google login
+- [ ] README.md (comercial + comparativa de BD) y docs/COMMERCIAL.md
+- [ ] Repo GitHub jzgapps/PaySim + push
+- [ ] Cliente Tauri Windows (solo administración)
+- [ ] Despliegue (Vercel API / GH Pages consola)
+
+## Trampas / avisos
+- **Credenciales de prueba local:** PostgreSQL18 local con usuario `postgres` / contraseña `postgres`,
+  BD `paysim`. `.env` listo en `api/.env` (no subirlo a git).
+- APIKey de prueba sembrada en la BD: `psk_test_demo_0123456789abcdefghijklmnopqrstuvwxyz`
+  (callback `https://example.com/return`, comercio "Tienda Ejemplo S.A.S").
+- Docker Desktop está instalado pero el daemon no corre.
+- El `recibos/` del usuario son JPG de muestra; no borrar originales.
+- Para probar: `cargo run` en `api/` y seguir el flujo en `http://localhost:3000/pago/{ref}`.
+- SMTP_URL vacío = modo demo (el OTP se muestra en pantalla).

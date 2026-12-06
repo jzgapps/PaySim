@@ -1,0 +1,26 @@
+{% extends "bank_base.html" %}
+{% block title %}{{ bank.name }} — Ingreso{% endblock %}
+{% block header_right %}<span class="badge" style="background:var(--accent);color:#fff">{{ bank.portal }}</span>{% endblock %}
+{% block bank_content %}
+<div class="login-card card" style="max-width:430px;margin:26px auto;box-shadow:0 10px 30px rgba(0,0,0,.08)">
+  <div class="center" style="margin-bottom:6px">{{ bank.logo | safe }}</div>
+  <h1 class="center" style="font-size:19px">{{ bank.login_title }}</h1>
+  <p class="muted center">{{ bank.login_subtitle }}</p>
+
+  {% match error %}{% when Some with (e) %}<div class="error">{{ e }}</div>{% else %}{% endmatch %}
+
+  <form method="post" action="{{ base_url }}/pago/{{ txn.reference }}/login">
+    <label for="user">Usuario</label>
+    <input id="user" name="user" required autocomplete="off" value="{{ txn.doc_number }}">
+    <label for="pass">Clave</label>
+    <input id="pass" name="pass" type="password" required autocomplete="off" value="{{ txn.doc_number }}">
+    <div class="muted" style="margin-top:10px">
+      Credenciales de demostración: tu número de cédula <b>{{ txn.doc_number }}</b> sirve como usuario y clave.
+    </div>
+    <div style="margin-top:16px">
+      <button class="btn btn-primary btn-block" type="submit">Ingresar</button>
+    </div>
+  </form>
+  <div class="muted center" style="margin-top:14px">¿Olvidaste tu clave? · Ayuda · Simulación PaySim</div>
+</div>
+{% endblock %}

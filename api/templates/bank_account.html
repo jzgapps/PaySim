@@ -1,0 +1,51 @@
+{% extends "bank_base.html" %}
+{% block title %}{{ bank.name }} — Cuenta{% endblock %}
+{% block header_right %}
+  <b>{{ txn.customer_name }}</b><br>
+  <span>{{ bank.portal }} · {{ txn.doc_type }} {{ txn.doc_number }}</span>
+{% endblock %}
+{% block bank_content %}
+
+<div class="saldo-card" style="background:var(--brand)">
+  <div class="lbl">Hola, {{ txn.customer_name }} · Saldo disponible</div>
+  <div class="val">{{ saldo }}</div>
+  <div class="sub">{{ bank.product }} · {{ cuenta }} · Saldo en tiempo real (simulado)</div>
+</div>
+
+<div class="row2">
+  <div class="card">
+    <h1 style="font-size:17px">Tu cuenta</h1>
+    <div class="ro"><span>Titular</span><b>{{ txn.customer_name }}</b></div>
+    <div class="ro"><span>Producto</span><b>{{ bank.product }}</b></div>
+    <div class="ro"><span>Número de cuenta</span><b>{{ cuenta }}</b></div>
+    <div class="ro"><span>Tipo de persona</span><b>{{ bank.portal }}</b></div>
+    <div class="ro"><span>Cupo sobregiro</span><b>$ 0</b></div>
+    <div class="ro"><span>Estado</span><b style="color:#059669">Activa</b></div>
+    <div class="ro"><span>Sucursal</span><b>Virtual — Bogotá D.C.</b></div>
+    <div class="muted" style="margin-top:10px">Última actualización: {{ fecha }}</div>
+  </div>
+
+  <div class="card">
+    <h1 style="font-size:17px">Pago solicitado</h1>
+    <div class="merchant" style="display:flex;gap:12px;align-items:center;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-bottom:12px">
+      <div style="width:40px;height:40px;border-radius:8px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold">{{ iniciales }}</div>
+      <div>
+        <div class="muted" style="font-size:12px">Comercio destino</div>
+        <b>{{ txn.merchant_name }}</b>
+        {% if !txn.merchant_id.is_empty() %}<span class="badge" style="background:#e0e7ff;color:#3730a3">ID {{ txn.merchant_id }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="amount-line"><span>Monto a debitar</span><span class="v">{{ monto }}</span></div>
+    <div class="amount-line"><span>Moneda</span><span class="v" style="font-size:16px">COP</span></div>
+    <div class="amount-line"><span>Referencia</span><span class="v" style="font-size:16px">{{ txn.reference }}</span></div>
+    <div class="amount-line" style="border-bottom:1px solid #eef2f7"><span>Tipo de persona</span><span class="badge" style="background:var(--brand);color:#fff">Personas</span></div>
+    <div class="actions">
+      <button class="btn btn-primary" style="flex:1" form="pay-form" type="submit">Confirmar pago</button>
+      <button class="btn btn-danger" form="cancel-form" type="submit">Cancelar</button>
+    </div>
+    <form id="pay-form" method="post" action="{{ base_url }}/pago/{{ txn.reference }}/pagar"></form>
+    <form id="cancel-form" method="post" action="{{ base_url }}/pago/{{ txn.reference }}/cancelar"></form>
+    <div class="muted" style="margin-top:10px">Al confirmar recibirás un código de verificación en {{ email_mascarado }}.</div>
+  </div>
+</div>
+{% endblock %}

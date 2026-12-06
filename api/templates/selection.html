@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}PaySim — Datos del pago{% endblock %}
+{% block body %}
+<header class="ps-header">
+  <div class="ps-logo"><span class="dot"></span> PaySim</div>
+  <span class="ps-tag">Paso 1 de 3 · Confirma tus datos</span>
+</header>
+<div class="wrap">
+  <div class="merchant">
+    <div class="ico">{{ iniciales }}</div>
+    <div>
+      <div class="muted" style="font-size:12px">Comercio que recibe el pago</div>
+      <b>{{ txn.merchant_name }}</b>
+      {% if !txn.merchant_id.is_empty() %}<span class="badge">ID {{ txn.merchant_id }}</span>{% endif %}
+      <div class="muted" style="font-size:12px">Referencia: {{ txn.reference }}</div>
+    </div>
+  </div>
+
+  <div class="amount-box">
+    <div class="sub">Monto a pagar (del carrito de compras)</div>
+    <div class="big">{{ monto_cop }}</div>
+    <div class="sub">
+      {% if hay_conversion %}
+        Equivalente a {{ moneda_orig }} {{ monto_orig }} · TRM aplicada: {{ trm_txt }} COP
+      {% else %}
+        Moneda: COP — Peso colombiano
+      {% endif %}
+    </div>
+  </div>
+
+  <form method="post" action="{{ base_url }}/pago/{{ txn.reference }}">
+    <div class="card" style="margin-top:16px">
+      <h1 style="font-size:19px">Datos del pagador</h1>
+      <p class="muted" style="margin-top:4px">Puedes editar cualquier dato antes de continuar.</p>
+
+      <div class="ro" style="margin-bottom:14px">
+        <span>Tipo de persona</span>
+        <b>Persona natural <span class="badge">no editable</span></b>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label for="doc_type">Tipo de documento</label>
+          <select id="doc_type" name="doc_type">
+            <option value="CC" {% if txn.doc_type == "CC" %}selected{% endif %}>Cédula de ciudadanía (CC)</option>
+            <option value="CE" {% if txn.doc_type == "CE" %}selected{% endif %}>Cédula de extranjería (CE)</option>
+            <option value="NIT" {% if txn.doc_type == "NIT" %}selected{% endif %}>NIT</option>
+            <option value="PAS" {% if txn.doc_type == "PAS" %}selected{% endif %}>Pasaporte (PAS)</option>
+          </select>
+        </div>
+        <div>
+          <label for="doc_number">Número de documento *</label>
+          <input id="doc_number" name="doc_number" required maxlength="20" value="{{ txn.doc_number }}" placeholder="Ej: 1010101010">
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:12px">
+        <div>
+          <label for="customer_name">Nombre completo *</label>
+          <input id="customer_name" name="customer_name" required maxlength="80" value="{{ txn.customer_name }}" placeholder="Nombres y apellidos">
+        </div>
+        <div class="row2">
+          <div>
+            <label for="customer_email">Correo electrónico *</label>
+            <input id="customer_email" name="customer_email" type="email" required maxlength="120" value="{{ txn.customer_email }}" placeholder="tu@correo.com">
+            <div class="muted" style="font-size:12px;margin-top:4px">Aquí llegará el código OTP de confirmación.</div>
+          </div>
+          <div>
+            <label for="customer_phone">Teléfono</label>
+            <input id="customer_phone" name="customer_phone" maxlength="20" value="{{ txn.customer_phone }}" placeholder="Ej: 300 123 4567">
+          </div>
+        </div>
+        <div>
+          <label for="customer_address">Dirección</label>
+          <input id="customer_address" name="customer_address" maxlength="120" value="{{ txn.customer_address }}" placeholder="Calle, número, ciudad">
+        </div>
+      </div>
+
+      <h2>Elige tu banco</h2>
+      <div class="banks">
+        {% for b in banks %}
+        <label class="bank-opt {% if seleccionado == b.slug %}sel{% endif %}">
+          <input type="radio" name="bank" value="{{ b.slug }}" {% if seleccionado == b.slug %}checked{% endif %} required>
+          {{ b.logo | safe }}
+          <span class="pname">{{ b.name }}</span>
+        </label>
+        {% endfor %}
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">Continuar al banco →</button>
+        <button class="btn btn-danger" type="submit" formaction="{{ base_url }}/pago/{{ txn.reference }}/cancelar">Cancelar pago</button>
+      </div>
+      <div class="note">Simulación educativa: no ingreses datos reales de terceros. El portal bancario es una copia de demostración.</div>
+    </div>
+  </form>
+</div>
+<div class="foot">PaySim · Ref {{ txn.reference }}</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}PaySim — Error{% endblock %}
+{% block body %}
+<header class="ps-header">
+  <div class="ps-logo"><span class="dot"></span> PaySim</div>
+</header>
+<div class="wrap">
+  <div class="card" style="max-width:560px;margin:40px auto;text-align:center;padding:36px">
+    <div style="font-size:46px">⚠️</div>
+    <h1 style="margin-top:10px">{{ titulo }}</h1>
+    <p class="muted">{{ mensaje }}</p>
+    <div class="actions" style="justify-content:center">
+      {% match volver %}
+      {% when Some with (url) %}
+        <a class="btn btn-primary" href="{{ url }}">{{ volver_txt }}</a>
+      {% else %}
+        <a class="btn btn-ghost" href="{{ base_url }}">Ir al inicio</a>
+      {% endmatch %}
+    </div>
+  </div>
+</div>
+{% endblock %}

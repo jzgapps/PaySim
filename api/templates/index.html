@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}PaySim — Pasarela de pagos simulada{% endblock %}
+{% block body %}
+<header class="ps-header">
+  <div class="ps-logo"><span class="dot"></span> PaySim</div>
+  <span class="ps-tag">Pasarela simulada · sin dinero real</span>
+</header>
+<div class="wrap">
+  <div class="card" style="text-align:center;padding:44px 26px">
+    <h1>Pagos estilo PSE, hechos en Rust</h1>
+    <p class="muted" style="max-width:640px;margin:10px auto 24px">
+      PaySim simula una pasarela de pago colombiana: tu comercio consume la API con su APIKey,
+      el pagador elige uno de 5 bancos simulados, valida con OTP por email y recibes el resultado
+      en tu URL de callback. <b>Ningún dinero real se mueve.</b>
+    </p>
+    <div class="actions" style="justify-content:center">
+      <a class="btn btn-primary" href="{{ console_url }}">Ir a la consola de APIKeys</a>
+      <a class="btn btn-ghost" href="{{ base_url }}/docs/API.md">Ver documentación de la API</a>
+    </div>
+    <div class="note" style="max-width:640px;margin:26px auto 0;text-align:left">
+      <b>Flujo:</b> 1) Inicia sesión con Google y crea tu APIKey · 2) Configura la URL de callback
+      y el nombre del comercio · 3) Llama <code>POST /v1/payments</code> desde tu carrito de compras ·
+      4) El pagador completa el pago en el portal bancario simulado · 5) Tu comercio recibe el estado
+      <b>Exitoso</b>, <b>Cancelada</b> o <b>Fallida</b> firmado con HMAC-SHA256.
+    </div>
+  </div>
+</div>
+<div class="foot">PaySim — proyecto educativo de jzgapps. Los portales bancarios son simulaciones y no están afiliados a ninguna entidad financiera.</div>
+{% endblock %}

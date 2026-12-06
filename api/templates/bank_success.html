@@ -1,0 +1,30 @@
+{% extends "bank_base.html" %}
+{% block title %}{{ bank.name }} — Pago exitoso{% endblock %}
+{% block header_right %}<b>{{ txn.customer_name }}</b><br><span>{{ bank.portal }}</span>{% endblock %}
+{% block bank_content %}
+<div class="card center" style="max-width:560px;margin:26px auto">
+  <div class="success-ring">✓</div>
+  <h1 style="font-size:24px">¡El pago fue exitoso!</h1>
+  <p class="muted">Transferencia realizada desde {{ bank.product }}</p>
+
+  <div class="receipt">
+    <div class="rt">Total pagado: {{ monto }}</div>
+    <div class="rb" style="text-align:left">
+      <div><div class="k">No. comprobante</div><div class="v">{{ txn.reference }}</div></div>
+      <div><div class="k">Fecha y hora</div><div class="v">{{ fecha }}</div></div>
+      <div><div class="k">Comercio</div><div class="v">{{ txn.merchant_name }}{% if !txn.merchant_id.is_empty() %} ({{ txn.merchant_id }}){% endif %}</div></div>
+      <div><div class="k">Producto origen</div><div class="v">{{ bank.product }} **** {{ ultimos4 }}</div></div>
+      <div><div class="k">Pagador</div><div class="v">{{ txn.customer_name }}</div></div>
+      <div><div class="k">Documento</div><div class="v">{{ txn.doc_type }} {{ txn.doc_number }}</div></div>
+      <div><div class="k">Cuenta destino</div><div class="v">{{ bank.name }}</div></div>
+      <div><div class="k">Costo transacción</div><div class="v">$ 0 COP</div></div>
+    </div>
+  </div>
+
+  <div class="actions" style="justify-content:center;margin-top:22px">
+    <a class="btn btn-ghost" href="{{ base_url }}/pago/{{ txn.reference }}/recibo.pdf" download="recibo_{{ txn.reference }}.pdf">⬇ Descargar recibo (PDF)</a>
+    <a class="btn btn-primary" href="{{ base_url }}/pago/{{ txn.reference }}/callback">Volver al comercio →</a>
+  </div>
+  <div class="muted" style="margin-top:14px">Tu comercio recibirá el estado <b>Exitoso</b> firmado en su URL de callback.</div>
+</div>
+{% endblock %}

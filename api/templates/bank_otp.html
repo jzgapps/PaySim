@@ -1,0 +1,42 @@
+{% extends "bank_base.html" %}
+{% block title %}{{ bank.name }} — Verificación{% endblock %}
+{% block header_right %}<b>{{ txn.customer_name }}</b><br><span>{{ bank.portal }}</span>{% endblock %}
+{% block bank_content %}
+<div class="card" style="max-width:470px;margin:26px auto">
+  <div class="center">
+    <div style="font-size:40px">🛡️</div>
+    <h1 style="font-size:19px">Verificación de seguridad</h1>
+    <p class="muted">Enviamos un código de 6 dígitos a<br><b style="color:#111">{{ email_mascarado }}</b></p>
+  </div>
+
+  {% match error %}{% when Some with (e) %}<div class="error">{{ e }}</div>{% else %}{% endmatch %}
+  {% match ok %}{% when Some with (o) %}<div class="okbox">{{ o }}</div>{% else %}{% endmatch %}
+
+  {% match codigo_demo %}
+  {% when Some with (codigo) %}
+    <div class="demo"><b>Modo demo (SMTP no configurado):</b> tu código es <b style="letter-spacing:4px;font-size:18px">{{ codigo }}</b>. Configura SMTP_URL para recibirlo por correo real.</div>
+  {% else %}{% endmatch %}
+
+  <form method="post" action="{{ base_url }}/pago/{{ txn.reference }}/otp">
+    <label for="code">Código de verificación</label>
+    <input id="code" class="otp-input" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="······" required autocomplete="one-time-code">
+    <div style="margin-top:16px">
+      <button class="btn btn-primary btn-block" type="submit">Validar y pagar {{ monto }}</button>
+    </div>
+  </form>
+
+  <div class="actions" style="justify-content:center">
+    {% if cooldown > 0 %}
+      <span class="muted">Puedes reenviar el código en {{ cooldown }} s</span>
+    {% else %}
+      <form method="post" action="{{ base_url }}/pago/{{ txn.reference }}/reenviar" style="display:inline">
+        <button class="btn btn-ghost" type="submit">Reenviar código</button>
+      </form>
+    {% endif %}
+    <form method="post" action="{{ base_url }}/pago/{{ txn.reference }}/cancelar" style="display:inline">
+      <button class="btn btn-danger" type="submit">Cancelar pago</button>
+    </form>
+  </div>
+  <div class="muted center" style="margin-top:14px">Intentos: {{ intentos }} de 5 · El código vence en 5 minutos</div>
+</div>
+{% endblock %}
