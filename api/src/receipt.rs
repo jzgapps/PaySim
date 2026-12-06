@@ -32,31 +32,42 @@ pub fn generar(bank: &Bank, txn: &TxnRow, fecha: &str) -> anyhow::Result<Vec<u8>
     let mut doc = genpdf::Document::new(family);
     doc.set_title(format!("Recibo de pago {}", txn.reference));
     let mut decorator = genpdf::SimplePageDecorator::new();
-    decorator.set_margins(18);
+    decorator.set_margins(20);
     doc.set_page_decorator(decorator);
 
     let center = Alignment::Center;
     let left = Alignment::Left;
-    let t = |txt: &str, size: u8, bold: bool, align: Alignment| {
-        let mut style = Style::new().with_font_size(size);
-        if bold {
-            style = style.bold();
-        }
-        Paragraph::new(StyledString::new(txt.to_string(), style)).aligned(align)
-    };
-    let label = |txt: &str| Paragraph::new(StyledString::new(txt.to_string(), Style::new().with_font_size(10))).aligned(left);
-    let valor = |txt: &str| Paragraph::new(StyledString::new(txt.to_string(), Style::new().with_font_size(13).bold())).aligned(left);
 
-    doc.push(t(bank.name, 20, true, center));
-    doc.push(t("RECIBO DE PAGO — SIMULACIÓN", 9, false, center));
+    // Encabezado con nombre del banco y línea separadora
+    let bank_style = Style::new().with_font_size(17).bold();
+    doc.push(Paragraph::new(StyledString::new(bank.name.to_string(), bank_style)).aligned(center));
+    let sub_style = Style::new().with_font_size(9);
+    doc.push(Paragraph::new(StyledString::new("RECIBO DE PAGO — SIMULACIÓN PSE".to_string(), sub_style)).aligned(center));
+    doc.push(Break::new(1));
+
+    // Línea divisoria visual (usando una tabla de 1 fila con borde)
+    let sep = Paragraph::new(StyledString::new(
+        "──────────────────────────────────────────────────────────────────".to_string(),
+        Style::new().with_font_size(8),
+    )).aligned(center);
+    doc.push(sep);
+    doc.push(Break::new(1));
+
+    // Monto grande centrado
+    doc.push(Paragraph::new(StyledString::new("PAGO EXITOSO".to_string(), Style::new().with_font_size(13).bold())).aligned(center));
+    doc.push(Paragraph::new(StyledString::new(fmt_cop(txn.amount_cop), Style::new().with_font_size(28).bold())).aligned(center));
+    doc.push(Paragraph::new(StyledString::new(fecha.to_string(), Style::new().with_font_size(10))).aligned(center));
     doc.push(Break::new(2));
-    doc.push(t("Pago exitoso", 18, true, center));
-    doc.push(t(&fmt_cop(txn.amount_cop), 26, true, center));
-    doc.push(t(fecha, 11, false, center));
-    doc.push(Break::new(2));
+
+    // Helper: fila label: valor en la misma línea
+    let fila = |k: &str, v: &str| {
+        let texto = format!("{}: {}", k, v);
+        Paragraph::new(StyledString::new(texto, Style::new().with_font_size(10))).aligned(left)
+    };
 
     let cuenta = cuenta_de_documento(&txn.doc_number);
     let ultimos4: String = cuenta.chars().rev().take(4).collect::<Vec<_>>().into_iter().rev().collect();
+
     let filas: Vec<(&str, String)> = vec![
         ("No. comprobante", txn.reference.clone()),
         ("Fecha y hora", fecha.to_string()),
@@ -80,20 +91,29 @@ pub fn generar(bank: &Bank, txn: &TxnRow, fecha: &str) -> anyhow::Result<Vec<u8>
         ("Tipo de persona", "Persona natural".into()),
         ("Estado", "EXITOSO".into()),
     ];
+
     for (k, v) in filas {
-        doc.push(label(&k));
-        doc.push(valor(&v));
-        doc.push(Break::new(1));
+        doc.push(fila(&k, &v));
+        doc.push(Break::new(0.5));
     }
 
-    doc.push(Break::new(2));
-    doc.push(t(
-        "Documento generado por PaySim. Simulación educativa: no corresponde a una operación bancaria real.",
-        8,
-        false,
-        center,
-    ));
-    doc.push(t(bank.footer, 8, false, center));
+    doc.push(Break::new(1));
+    doc.push(Paragraph::new(StyledString::new(
+        "──────────────────────────────────────────────────────────────────".to_string(),
+        Style::new().with_font_size(8),
+    )).aligned(center));
+    doc.push(Break::new(1));
+
+    // Pie de página
+    doc.push(Paragraph::new(
+        StyledString::new(
+            "Documento generado por PaySim. Simulación educativa: no corresponde a una operación bancaria real.".to_string(),
+            Style::new().with_font_size(7),
+        )
+    ).aligned(center));
+    doc.push(Paragraph::new(
+        StyledString::new(bank.footer.to_string(), Style::new().with_font_size(7))
+    ).aligned(center));
 
     let mut out = Vec::new();
     doc.render(&mut out)?;
