@@ -23,10 +23,37 @@
   input,select{font:inherit;width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:#0b1322;color:var(--txt)}
   label{display:block;margin-bottom:12px;font-size:13px;color:var(--mut)}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  @media(max-width:640px){.row{grid-template-columns:1fr}}
+  @media(max-width:640px){
+    .row{grid-template-columns:1fr}
+    table{font-size:12px}
+    th,td{padding:6px 4px;font-size:12px}
+    .card{padding:14px}
+    main{padding:12px}
+    header{padding:12px 16px}
+  }
   table{width:100%;border-collapse:collapse;font-size:14px}
   th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+  /* Mobile: tabla apilada */
+  @media(max-width:640px){
+    table,thead,tbody,th,td,tr{display:block}
+    thead tr{position:absolute;top:-9999px;left:-9999px}
+    tr{margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+    td{border:none;position:relative;padding-left:50%}
+    td:before{content:attr(data-label);position:absolute;left:10px;width:45%;font-size:12px;font-weight:bold;color:var(--mut)}
+  }
   th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+  /* Mejoras móviles para botones y inputs */
+  @media(max-width:480px){
+    header{padding:10px 16px}
+    .logo{font-size:16px}
+    main{padding:10px}
+    .card{padding:14px}
+    h1{font-size:20px}
+    h2{font-size:15px}
+    input,select,button{padding:8px 12px;font-size:14px}
+    .bank-opt{font-size:12px;padding:12px}
+    .pill{font-size:11px;padding:2px 8px}
+  }
   .key{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#9fd0ff;word-break:break-all}
   .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
   .ok{background:#12341d;color:#4ade80}.bad{background:#3a1414;color:#f87171}
@@ -192,13 +219,13 @@ function pintar(keys){
       const vence = new Date(k.expires_at).toLocaleDateString('es-CO');
       const act = !k.revoked && new Date(k.expires_at)>new Date();
       return '<tr>'+
-        '<td><b>'+esc(k.app_name)+'</b><div class="mut" style="font-size:12px">'+k.months+' mes(es)</div></td>'+
-        '<td class="key">'+esc(k.key)+'</td>'+
-        '<td>'+esc(k.merchant_name||'—')+(k.merchant_id?'<div class="mut" style="font-size:12px">'+esc(k.merchant_id)+'</div>':'')+
+        '<td data-label="App"><b>'+esc(k.app_name)+'</b><div class="mut" style="font-size:12px">'+k.months+' mes(es)</div></td>'+
+        '<td data-label="Clave" class="key">'+esc(k.key)+'</td>'+
+        '<td data-label="Comercio">'+esc(k.merchant_name||'—')+(k.merchant_id?'<div class="mut" style="font-size:12px">'+esc(k.merchant_id)+'</div>':'')+
             (k.callback_url?'<div class="mut" style="font-size:12px;word-break:break-all">'+esc(k.callback_url)+'</div>':'')+'</td>'+
-        '<td>'+vence+'</td>'+
-        '<td>'+(act?'<span class="pill ok">Activa</span>':'<span class="pill bad">Revocada/Vencida</span>')+'</td>'+
-        '<td><button class="ghost" data-copiar="'+esc(k.key)+'">Copiar</button> '+
+        '<td data-label="Vence">'+vence+'</td>'+
+        '<td data-label="Estado">'+(act?'<span class="pill ok">Activa</span>':'<span class="pill bad">Revocada/Vencida</span>')+'</td>'+
+        '<td data-label="Acciones"><button class="ghost" data-copiar="'+esc(k.key)+'">Copiar</button> '+
             (act?'<button class="danger" data-rev="'+k.id+'">Revocar</button>':'')+'</td>'+
       '</tr>';
     }).join('')+'</tbody></table>';

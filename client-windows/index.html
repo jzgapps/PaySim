@@ -34,6 +34,19 @@
   .stat{background:#0b1322;border:1px solid var(--line);border-radius:10px;padding:14px}
   .stat b{font-size:24px;display:block}
   .actions{white-space:nowrap}
+  /* Mobile responsive */
+  @media(max-width:768px){
+    main{padding:10px}
+    header{padding:10px 16px}
+    .card{padding:14px}
+    table{font-size:12px}
+    th,td{padding:6px 4px;font-size:12px}
+    .row{grid-template-columns:1fr;gap:8px}
+    .grid3{grid-template-columns:1fr}
+    header{flex-direction:column;gap:10px}
+    nav{flex-wrap:wrap}
+    .modal .panel{min-width:auto;width:90%;max-width:95%;padding:16px}
+  }
   /* Modales */
   .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;align-items:center;justify-content:center}
   .modal.open{display:flex}
@@ -70,7 +83,7 @@
 
 <main>
   <div class="card" id="cfg">
-    <h1>Conexión</h1>
+    <h1>1. Configuración</h1>
     <div class="row">
       <label>URL de la API<input id="api" placeholder="https://paysim-rbem.onrender.com"></label>
       <label>ADMIN_TOKEN<input id="tok" type="password" placeholder="paysim-admin-local-2026"></label>
@@ -88,7 +101,7 @@
         <div class="stat"><span class="mut">Transacciones</span><b id="s-trans">—</b></div>
       </div>
       <div class="card" style="margin-top:16px">
-        <h1>Últimos pagos</h1>
+        <h1>2. Datos del pago (payload)</h1>
         <div id="ultimos"><span class="mut">Conecta para ver.</span></div>
       </div>
     </section>
@@ -117,7 +130,7 @@
     <section id="v-trans" hidden>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-          <div><h1>Historial de transacciones</h1></div>
+          <div><h1>4. Consultar estado de una transacción</h1></div>
           <div class="row" style="grid-template-columns:auto 1fr auto">
             <label>Límite<input id="lim" type="number" value="100" min="1" max="500"></label>
             <label>&nbsp;</label>
