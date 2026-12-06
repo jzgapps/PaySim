@@ -82,7 +82,7 @@ paysim/
 - [x] Responsive móvil mejorado en consola de APIKeys y sitio de prueba (tabla apilada en móviles)
 - [x] Frontend: secciones renumeradas (1. Configuración, 2. Datos del pago, 3. Simular callback, 4. Consultar estado)
 - [x] Frontend: sección de "Configurar URL de callback" ELIMINADA (no se usa)
-- [x] Cliente Tauri Windows .exe compilado (target/release/paysim-admin.exe)
+- [x] Fix: cliente Tauri - `tabla()` pasaba `f[c]` (undefined para columnas como "accion") en lugar del objeto completo `f` a las funciones de formateo, causando error "cannot read properties of undefined" al hacer clic en "Editar" de usuarios/APIKeys
 - [x] Cliente Tauri Windows .msi instalador compilado (bundle/msi/PaySim Admin_0.1.0_x64_en-US.msi)
 - [x] Ícono .ico agregado a client-windows/src-tauri/icons/icon.ico
 - [x] tauri.conf.json con bundle.active: true e icon: ["icons/icon.ico"]
