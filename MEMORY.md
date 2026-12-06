@@ -69,6 +69,7 @@ paysim/
 - [x] PDF recibo mejorado: encabezado banco, monto centrado, filas label: valor en misma línea
 - [x] Consola de APIKeys: botón "Editar" en cada APIKey para modificar nombre, callback, comercio y revocación
 - [x] AGENTS.md: regla para cerrar Tauri antes de ejecutar tauri build
+- [x] Consola de APIKeys (gh-pages) desplegada y funcionando: https://jzgapps.github.io/PaySim/
 
 ## Trampas / avisos
 - **Credenciales de prueba local:** PostgreSQL18 local con usuario `postgres` / contraseña `postgres`,
