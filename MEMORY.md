@@ -72,7 +72,9 @@ paysim/
 - [x] Consola de APIKeys (gh-pages) desplegada y funcionando: https://jzgapps.github.io/PaySim/
 - [x] Fix: `await` fuera de función async en `setTimeout` del modal editar APIKey (causaba error de sintaxis que rompía todo el sitio)
 - [x] Fix: `k is not defined` en onclick de botón "Editar" de APIKey en consola GH Pages
-- [x] API: nuevo endpoint `GET /v1/admin/apikeys/{id}` para obtener una APIKey individual (soluciona error 405 al editar desde consola)
+- [x] API: nuevo endpoint `GET /v1/admin/config` para obtener email del admin (público)
+- [x] Consola de APIKeys: al editar una APIKey, muestra mensaje con los datos para enviar al admin por correo (obtiene email de `/v1/admin/config`)
+- [x] Consola de APIKeys: removido todo uso de ADMIN_TOKEN
 
 ## Trampas / avisos
 - **Credenciales de prueba local:** PostgreSQL18 local con usuario `postgres` / contraseña `postgres`,
