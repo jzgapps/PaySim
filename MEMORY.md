@@ -106,3 +106,5 @@ paysim/
 - 2026-12-06: SMTP: nuevas variables SMTP_USER y SMTP_PASSWORD (se quitan espacios de la contraseña de aplicación de Google); SMTP_URL ahora puede ser solo smtps://smtp.gmail.com:465. Documentado en .env.example. Render: añadir SMTP_USER/SMTP_PASSWORD.
 
 - 2026-12-06: Selección de banco usa los PNG de logos/ (copiados a api/logos, servidos en GET /logos/{slug}; también se añadió la ruta /favicon.svg que faltaba). Logos en caja blanca 48px object-fit:contain; banco elegido resaltado con borde verde (:has(input:checked)).
+
+- 2026-12-06: Logos PNG en todas las páginas del banco (bank_base/bank_login); fix 500 en /reenviar (el Location llevaba 'ó' sin codificar: ahora %C3%B3); el código OTP se muestra siempre en /otp (modo demo); timeout SMTP de 10 s. Pendiente: Render free bloquea puertos SMTP (25/465/587) -> el correo Gmail no sale; usar API HTTP (Resend/Brevo) o plan de pago.

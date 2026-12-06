@@ -53,7 +53,7 @@ pub async fn enviar(cfg: &Config, txn: &TxnRow, codigo: &str) -> Result<bool> {
     if let (Some(u), Some(p)) = (&cfg.smtp_user, &cfg.smtp_password) {
         builder = builder.credentials(lettre::transport::smtp::authentication::Credentials::new(u.clone(), p.clone()));
     }
-    let transport = builder.build();
+    let transport = builder.timeout(Some(std::time::Duration::from_secs(10))).build();
     transport.send(email).await.context("falló el envío SMTP")?;
     Ok(true)
 }

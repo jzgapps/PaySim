@@ -14,7 +14,7 @@
 
   {% match codigo_demo %}
   {% when Some with (codigo) %}
-    <div class="demo"><b>Modo demo (SMTP no configurado):</b> tu código es <b style="letter-spacing:4px;font-size:18px">{{ codigo }}</b>. Configura SMTP_URL para recibirlo por correo real.</div>
+    <div class="demo"><b>Modo demo:</b> tu código es <b style="letter-spacing:4px;font-size:18px">{{ codigo }}</b>. También se envía a tu correo si el SMTP está disponible.</div>
   {% else %}{% endmatch %}
 
   <form method="post" action="{{ base_url }}/pago/{{ txn.reference }}/otp">

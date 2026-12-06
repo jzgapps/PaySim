@@ -299,11 +299,7 @@ fn tpl_otp<'a>(
     error: Option<String>,
     ok: Option<String>,
 ) -> OtpTpl<'a> {
-    let demo = if st.cfg.smtp_url.is_none() {
-        txn.otp_code.clone()
-    } else {
-        None
-    };
+    let demo = txn.otp_code.clone();
     OtpTpl {
         bank,
         txn,
@@ -477,7 +473,7 @@ pub async fn reenviar_post(State(st): State<AppState>, Path(refe): Path<String>)
             otp::registrar_log(&st.pool, &txn, &txn.customer_email, false, &e.to_string()).await;
         }
     }
-    redirect_to(&pago_url(&st, &refe, "/otp?ok=Código%20reenviado%20al%20correo"))
+    redirect_to(&pago_url(&st, &refe, "/otp?ok=C%C3%B3digo%20reenviado%20al%20correo"))
 }
 
 // ---------- Paso 4: éxito + recibo + callback (req. 12, 13) ----------

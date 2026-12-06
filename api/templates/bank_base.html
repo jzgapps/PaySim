@@ -43,6 +43,7 @@ input:focus{outline:2px solid var(--brand);border-color:var(--brand)}
 .amount-line .v{font-size:24px;font-weight:bold}
 .success-ring{width:86px;height:86px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:8px auto 14px;color:#fff;font-size:44px}
 .center{text-align:center}
+.blogo{height:46px;max-width:200px;object-fit:contain;background:#fff;border-radius:8px;padding:5px 10px;display:inline-block;vertical-align:middle}
 .receipt{border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;margin-top:16px}
 .receipt .rt{background:#111827;color:#fff;text-align:center;padding:12px;font-weight:bold}
 .receipt .rb{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:18px}
@@ -56,7 +57,7 @@ input:focus{outline:2px solid var(--brand);border-color:var(--brand)}
 <div class="bank-topbar"><span>🔒 Portal simulado con fines educativos — no uses datos reales</span><span>{{ bank.portal }} · Seguridad</span></div>
 <header class="bank-header">
   <div class="bh-inner">
-    <div>{{ bank.logo | safe }}</div>
+    <div><img class="blogo" src="{{ base_url }}/logos/{{ bank.slug }}" alt="{{ bank.name }}"></div>
     <div class="bh-user">{% block header_right %}{% endblock %}</div>
   </div>
 </header>

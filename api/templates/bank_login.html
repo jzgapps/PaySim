@@ -3,7 +3,7 @@
 {% block header_right %}<span class="badge" style="background:var(--accent);color:#fff">{{ bank.portal }}</span>{% endblock %}
 {% block bank_content %}
 <div class="login-card card" style="max-width:430px;margin:26px auto;box-shadow:0 10px 30px rgba(0,0,0,.08)">
-  <div class="center" style="margin-bottom:6px">{{ bank.logo | safe }}</div>
+  <div class="center" style="margin-bottom:6px"><img class="blogo" src="{{ base_url }}/logos/{{ bank.slug }}" alt="{{ bank.name }}" style="height:64px;max-width:240px;border:1px solid #e5e7eb"></div>
   <h1 class="center" style="font-size:19px">{{ bank.login_title }}</h1>
   <p class="muted center">{{ bank.login_subtitle }}</p>
 
