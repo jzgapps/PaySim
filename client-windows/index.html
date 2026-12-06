@@ -270,7 +270,7 @@ function tabla(filas,cols,fmt){
   const cab=cols.map(c=>'<th>'+c.replace(/_/g,' ')+'</th>').join('');
   const body=filas.map(f=>'<tr>'+cols.map(c=>{
     const v=f[c]; const g=fmt&&fmt[c];
-    return '<td>'+(g?g(v):esc(v==null?'—':v))+'</td>';
+    return '<td>'+(g?g(f):esc(v==null?'—':v))+'</td>';
   }).join('')+'</tr>').join('');
   return '<div style="overflow:auto"><table><thead><tr>'+cab+'</tr></thead><tbody>'+body+'</tbody></table></div>';
 }
