@@ -252,14 +252,6 @@ function pintar(keys){
   });
   t.querySelectorAll('[data-editar]').forEach(b=>b.onclick=()=>{
     const id = b.dataset.editar;
-    $('#mak-id').value=id;
-    $('#mak-app').value=b.dataset.app||'';
-    $('#mak-cb').value=b.dataset.cb||'';
-    $('#mak-mname').value=b.dataset.mname||'';
-    $('#mak-mid').value=b.dataset.mid||'';
-    $('#mak-rev').checked=b.dataset.revoked==='true';
-    $('#mak-msg').textContent='';
-
     const msg = [
       'Solicitud de cambios en APIKey - PaySim',
       '========================================',
