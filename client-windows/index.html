@@ -203,7 +203,7 @@ let API=localStorage.getItem('admin_api')||'https://paysim-rbem.onrender.com';
 let TOK=localStorage.getItem('admin_tok')||'';
 
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fecha=t=>new Date(t).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'});
+const fecha=t=>{if(!t)return'—';try{return new Date(t).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'})}catch(e){return'—'}}
 const cop=n=>('$ '+Number(n).toLocaleString('es-CO'));
 
 async function req(metodo,ruta,body){
@@ -252,8 +252,8 @@ async function cargarUsuarios(){
 async function cargarApikeys(){
   const k=await get('/v1/admin/apikeys');
   $('#t-apikeys').innerHTML=tabla(k,['user_email','app_name','key','merchant_name','months','revoked','expires_at','accion'],
-    {key:v=>'<span class="key">'+esc(v)+'</span>',
-     revoked:v=>v?'<span class="pill bad">Revocada</span>':'<span class="pill ok">Activa</span>',
+    {key:v=>'<span class="key">'+esc(typeof v==='string'?v:(v&&v.key)?v.key:String(v))+'</span>',
+     revoked:v=>v===true||v==='true'?'<span class="pill bad">Revocada</span>':'<span class="pill ok">Activa</span>',
      expires_at:v=>fecha(v),
      accion:v=>`<button class="sec" onclick="abrirApikey('${esc(v.id)}','${esc(v.app_name)}','${esc(v.callback_url)}','${esc(v.merchant_name)}','${esc(v.merchant_id)}',${v.revoked})">Editar</button>`});
 }
