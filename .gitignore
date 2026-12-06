@@ -9,6 +9,7 @@ api/.env
 # Node / Tauri
 node_modules/
 client-windows/src-tauri/target/
+client-windows/dist/
 
 # Sistema
 Thumbs.db
