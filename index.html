@@ -144,6 +144,7 @@
 <script>
 const $ = s => document.querySelector(s);
 let TOKEN = null;
+let ADMIN_EMAIL = null;
 
 // Base de la API: localStorage > configuración > mismo origen
 function apiBase(){
@@ -175,7 +176,16 @@ async function api(metodo, ruta, body){
   return data;
 }
 
-// ---- sesión ----
+async function cargarAdminEmail(){
+  try{
+    const cfg = await api('GET','/v1/admin/config');
+    ADMIN_EMAIL = cfg.admin_email || 'admin@paysim.test';
+    $('#admin-email').textContent = ADMIN_EMAIL;
+  }catch(e){
+    ADMIN_EMAIL = 'admin@paysim.test';
+    $('#admin-email').textContent = ADMIN_EMAIL;
+  }
+}
 function leerFragmento(){
   const h = location.hash;
   const m = h.match(/session=([A-Za-z0-9]+)/);
@@ -249,6 +259,25 @@ function pintar(keys){
     $('#mak-mid').value=b.dataset.mid||'';
     $('#mak-rev').checked=b.dataset.revoked==='true';
     $('#mak-msg').textContent='';
+
+    const msg = [
+      'Solicitud de cambios en APIKey - PaySim',
+      '========================================',
+      '',
+      'APIKey ID: ' + id,
+      'Nombre de la app: ' + (b.dataset.app||''),
+      'URL de callback: ' + (b.dataset.cb||''),
+      'Comercio: ' + (b.dataset.mname||''),
+      'ID de comercio: ' + (b.dataset.mid||''),
+      'Estado actual: ' + (b.dataset.revoked==='true' ? 'Revocada' : 'Activa'),
+      '',
+      'Solicitud: Modificar los datos de esta APIKey o revocarla según se indique.',
+      '',
+      'Gracias.',
+    ].join('\n');
+    $('#msg-box').textContent = msg;
+
+    cargarAdminEmail();
     abrir('modal-apikey');
   });
   t.querySelectorAll('[data-rev]').forEach(b=>b.onclick=async()=>{
@@ -297,6 +326,7 @@ function ejemplo(){
 (async ()=>{
   $('#api-base').value = localStorage.getItem('paysim_api') || '';
   leerFragmento();
+  await cargarAdminEmail();
   ejemplo();
   if (TOKEN){
     try{ await cargar(); return; }catch(e){ /* sesión inválida */ }
