@@ -14,3 +14,5 @@
    - Cliente Windows de administración: **Tauri**.
    - Org GitHub: `jzgapps`, repo principal `PaySim`.
 6. Modo ponytail activo: el cambio más pequeño que resuelve todo; sin abstractions ni features pedidas de más.
+
+7. **Siempre cerrar el cliente Tauri antes de ejecutar 	auri build**, ya que si el .exe está en uso no se puede sobrescribir y falla el build.
