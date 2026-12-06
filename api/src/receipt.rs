@@ -108,12 +108,12 @@ pub fn generar(bank: &Bank, txn: &TxnRow, fecha: &str) -> anyhow::Result<Vec<u8>
     let bank_style = Style::new().with_font_size(17).bold();
     doc.push(Paragraph::new(StyledString::new(bank.name.to_string(), bank_style)).aligned(center));
     let sub_style = Style::new().with_font_size(9);
-    doc.push(Paragraph::new(StyledString::new("RECIBO DE PAGO — SIMULACIÓN PSE".to_string(), sub_style)).aligned(center));
+    doc.push(Paragraph::new(StyledString::new("RECIBO DE PAGO - SIMULACION PSE".to_string(), sub_style)).aligned(center));
     doc.push(Break::new(1));
 
     // Línea divisoria visual (usando una tabla de 1 fila con borde)
     let sep = Paragraph::new(StyledString::new(
-        "──────────────────────────────────────────────────────────────────".to_string(),
+        "-----------------------------------------------------------------------------".to_string(),
         Style::new().with_font_size(8),
     )).aligned(center);
     doc.push(sep);
@@ -149,7 +149,7 @@ pub fn generar(bank: &Bank, txn: &TxnRow, fecha: &str) -> anyhow::Result<Vec<u8>
         ("Pagador", txn.customer_name.clone()),
         ("Documento", format!("{} {}", txn.doc_type, txn.doc_number)),
         ("Correo", txn.customer_email.clone()),
-        ("Moneda", "COP — Peso colombiano".into()),
+        ("Moneda", "COP - Peso colombiano".into()),
         ("Valor original", format!("{} {}", fmt_moneda(txn.amount_minor), txn.currency)),
         ("TRM aplicada", format!("{:.4} COP", txn.trm)),
         ("Costo transacción", "$ 0 COP".into()),
@@ -165,7 +165,7 @@ pub fn generar(bank: &Bank, txn: &TxnRow, fecha: &str) -> anyhow::Result<Vec<u8>
 
     doc.push(Break::new(1));
     doc.push(Paragraph::new(StyledString::new(
-        "──────────────────────────────────────────────────────────────────".to_string(),
+        "-----------------------------------------------------------------------------".to_string(),
         Style::new().with_font_size(8),
     )).aligned(center));
     doc.push(Break::new(1));
