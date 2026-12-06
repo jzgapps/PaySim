@@ -1,0 +1,16 @@
+# Rust
+api/target/
+*.pdb
+
+# Environment
+api/.env
+.env
+
+# Node / Tauri
+node_modules/
+client-windows/src-tauri/target/
+client-windows/dist/
+
+# System
+Thumbs.db
+.DS_Store

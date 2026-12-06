@@ -41,6 +41,15 @@
   .user img{width:32px;height:32px;border-radius:50%}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   /* Modal editar APIKey */
+  .modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.6);
+    z-index:50;
+    align-items:center;
+    justify-content:center
+  }
   .modal.open{display:flex}
   .modal .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;min-width:360px;max-width:520px;width:90%}
   .modal h2{margin:0 0 16px;font-size:17px}
