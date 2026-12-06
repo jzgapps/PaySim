@@ -258,11 +258,7 @@ function pintar(keys){
   });
   t.querySelectorAll('[data-editar]').forEach(b=>b.onclick=()=>{
     const id = b.dataset.editar;
-    const tr = b.closest('tr');
-    const app = tr.children[0].textContent.trim();
-    const cb = tr.children[2].querySelector('.mut')?.textContent?.trim() || '';
-    const mname = tr.children[2].textContent.trim().replace(/\s+\([^)]+\)$/,'').replace(k.merchant_id||'','').trim();
-    // Obtener los valores actuales de la APIKey desde la tabla (más simple: consultar la API)
+    // Obtener los valores actuales de la APIKey desde la API
     api('GET','/v1/apikeys/'+id).then(k=>{
       $('#mak-id').value=k.id;
       $('#mak-app').value=k.app_name;
