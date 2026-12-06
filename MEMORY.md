@@ -46,13 +46,17 @@ paysim/
   ~670KB), callback firmado HMAC-SHA256, endpoints admin. `cargo test`:5/5. DB local `paysim`
   (postgres:postgres). Bugs corregidos: SMTP_URL vacío, cuenta_de_documento con9 dígitos (panic),
   raw strings SVG con `"#`, `Option<String>` en askama, `build_async` de lettre, `with_font_size`.
+- 2026-12-06: **Fix redirección OAuth GH Pages.** `origin` ahora incluye `/PaySim` para que Google
+  regrese a `https://jzgapps.github.io/PaySim/#session=...` en lugar de `https://jzgapps.github.io/`
+  (404). **Cliente Tauri** compilado y ejecutándose (`npx tauri dev` terminó sin errores).
 
 ## Pendientes
 - [x] Consola estática site/ (GH Pages) — https://jzgapps.github.io/PaySim
 - [x] README.md comercial + docs/API.md
 - [x] Repo GitHub jzgapps/PaySim + push (main + gh-pages)
-- [ ] Cliente Tauri Windows (client-windows/) — `npx tauri dev` en segundo plano; verificar al final
+- [x] Cliente Tauri Windows (client-windows/) — compilado y ejecutándose
 - [x] Despliegue API: api/Dockerfile + docker-compose.yml (servicio web, no serverless de Vercel)
+- [x] Despliegue Render: https://paysim-rbem.onrender.com
 
 ## Trampas / avisos
 - **Credenciales de prueba local:** PostgreSQL18 local con usuario `postgres` / contraseña `postgres`,
