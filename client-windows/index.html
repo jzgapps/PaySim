@@ -25,6 +25,7 @@
   button.act{font:inherit;border:0;border-radius:8px;padding:9px 15px;cursor:pointer;background:var(--acc);color:#fff;font-weight:600}
   button.sec{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer;background:transparent;color:var(--mut);font-size:12px}
   button.sec:hover{border-color:var(--acc);color:var(--acc)}
+  button:disabled{opacity:.5;cursor:not-allowed}
   .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700}
   .ok{background:#12341d;color:#4ade80}.bad{background:#3a1414;color:#f87171}.pen{background:#3a2f10;color:#fbbf24}
   .key{font-family:Consolas,monospace;font-size:12px;color:#9fd0ff}
@@ -203,7 +204,16 @@ let API=localStorage.getItem('admin_api')||'https://paysim-rbem.onrender.com';
 let TOK=localStorage.getItem('admin_tok')||'';
 
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fecha=t=>{if(!t)return'—';try{return new Date(t).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'})}catch(e){return'—'}}
+const fecha=t=>{
+  if(!t) return '—';
+  try {
+    const d=new Date(t);
+    if(isNaN(d.getTime())) return '—';
+    return d.toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'});
+  } catch(e) {
+    return '—';
+  }
+};
 const cop=n=>('$ '+Number(n).toLocaleString('es-CO'));
 
 async function req(metodo,ruta,body){
@@ -298,7 +308,7 @@ $('#mu-guardar').onclick=async ()=>{
 
 function abrirApikey(id,app,cb,mname,mid,rev){
   $('#mak-id').value=id; $('#mak-app').value=app; $('#mak-cb').value=cb;
-  $('#mak-mname').value=mname; $('#mak-mid').value=mid; $('#mak-rev').checked=rev;
+  $('#mak-mname').value=mname; $('#mak-mid').value=mid; $('#mak-rev').checked=rev===true||rev==='true';
   $('#mak-msg').textContent='';
   abrir('modal-apikey');
 }
@@ -315,7 +325,7 @@ $('#mak-guardar').onclick=async ()=>{
     await req('PATCH','/v1/admin/apikeys/'+encodeURIComponent(id),body);
     $('#mak-msg').innerHTML='<span style="color:#4ade80">Guardado ✓</span>';
     setTimeout(()=>{ cerrar('modal-apikey'); cargarApikeys(); },800);
-  }catch(e){ $('#mak-msg').innerHTML='<span class="err">'+esc(e.message)+'</span>'; }
+  }catch(e){ $('#mu-msg').innerHTML='<span class="err">'+esc(e.message)+'</span>'; }
 };
 
 // cerrar modal al hacer clic fuera
