@@ -160,7 +160,7 @@ function cerrarSesion(){
 $('#btn-google').onclick = ()=>{
   const base = $('#api-base').value.trim();
   if (base) localStorage.setItem('paysim_api', base.replace(/\/+$/,''));
-  location.href = apiBase()+'/auth/google?origin='+encodeURIComponent(location.origin);
+  location.href = apiBase()+'/auth/google?origin='+encodeURIComponent(location.origin+'/PaySim');
 };
 
 // ---- panel ----
