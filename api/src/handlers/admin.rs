@@ -256,6 +256,17 @@ pub struct AdminTxn {
     pub updated_at: chrono::DateTime<chrono::Utc>,
 }
 
+async fn consultar_txns(st: &AppState, limit: i64) -> Result<Vec<AdminTxn>, sqlx::Error> {
+    sqlx::query_as::<_, AdminTxn>(
+        "SELECT reference, status, amount_cop, currency, amount_minor, merchant_name, customer_name, \
+         customer_email, doc_number, bank, created_at, updated_at \
+         FROM transactions ORDER BY created_at DESC LIMIT $1",
+    )
+    .bind(limit.clamp(1, 500))
+    .fetch_all(&st.pool)
+    .await
+}
+
 /// GET /v1/admin/transactions?limit=100 — historial (req. 18).
 pub async fn admin_transactions(
     State(st): State<AppState>,
@@ -265,20 +276,46 @@ pub async fn admin_transactions(
     if !es_admin(&st, &headers) {
         return no_admin();
     }
-    let limit = q.limit.unwrap_or(100).clamp(1, 500);
-    let rows = sqlx::query_as::<_, AdminTxn>(
-        "SELECT reference, status, amount_cop, currency, amount_minor, merchant_name, customer_name, \
-         customer_email, doc_number, bank, created_at, updated_at \
-         FROM transactions ORDER BY created_at DESC LIMIT $1",
-    )
-    .bind(limit)
-    .fetch_all(&st.pool)
-    .await;
-    match rows {
+    match consultar_txns(&st, q.limit.unwrap_or(100)).await {
         Ok(r) => Json(r).into_response(),
         Err(e) => {
             tracing::error!("admin txns: {e}");
             (StatusCode::INTERNAL_SERVER_ERROR, "error consultando").into_response()
+        }
+    }
+}
+
+/// GET /v1/admin/transactions.pdf?limit=100 — resumen de transacciones en PDF.
+pub async fn admin_transactions_pdf(
+    State(st): State<AppState>,
+    headers: HeaderMap,
+    Query(q): Query<TxQuery>,
+) -> Response {
+    if !es_admin(&st, &headers) {
+        return no_admin();
+    }
+    let rows = match consultar_txns(&st, q.limit.unwrap_or(100)).await {
+        Ok(r) => r,
+        Err(e) => {
+            tracing::error!("admin txns pdf: {e}");
+            return (StatusCode::INTERNAL_SERVER_ERROR, "error consultando").into_response();
+        }
+    };
+    match crate::receipt::listado(&rows) {
+        Ok(bytes) => (
+            [
+                (axum::http::header::CONTENT_TYPE, "application/pdf"),
+                (
+                    axum::http::header::CONTENT_DISPOSITION,
+                    "attachment; filename=\"transacciones.pdf\"",
+                ),
+            ],
+            bytes,
+        )
+            .into_response(),
+        Err(e) => {
+            tracing::error!("pdf listado: {e}");
+            (StatusCode::INTERNAL_SERVER_ERROR, "no se pudo generar el PDF").into_response()
         }
     }
 }

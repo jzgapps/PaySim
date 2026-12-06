@@ -96,3 +96,5 @@ paysim/
 - El `recibos/` del usuario son JPG de muestra; no borrar originales.
 - Para probar: `cargo run` en `api/` y seguir el flujo en `http://localhost:3000/pago/{ref}`.
 - SMTP_URL vacío = modo demo (el OTP se muestra en pantalla).
+
+- 2026-12-06: Exportar PDF en el .exe (Opción B): API GET /v1/admin/transactions.pdf (ADMIN_TOKEN, genpdf, receipt::listado); Tauri con comando guardar_pdf (guarda en Descargas y abre) + withGlobalTauri. Probado el endpoint en local (401 sin token, PDF válido); el .exe lo prueba el usuario. Hay que redesplegar Render.

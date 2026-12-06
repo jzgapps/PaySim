@@ -6,11 +6,9 @@ use crate::banks::Bank;
 use crate::models::TxnRow;
 use crate::util::{cuenta_de_documento, fmt_cop, fmt_moneda, referencia_producto};
 
-/// Recibo PDF del pago (req. 13), inspirado en los recibos de muestra
-/// de Bancolombia y BBVA que están en /recibos.
-pub fn generar(bank: &Bank, txn: &TxnRow, fecha: &str) -> anyhow::Result<Vec<u8>> {
+fn familia() -> anyhow::Result<genpdf::fonts::FontFamily<genpdf::fonts::FontData>> {
     // Fuentes built-in de PDF (Helvetica) con métricas de Arial: PDFs de pocos KB
-    let family = genpdf::fonts::FontFamily {
+    Ok(genpdf::fonts::FontFamily {
         regular: genpdf::fonts::FontData::new(
             include_bytes!("../fonts/arial.ttf").to_vec(),
             Some(printpdf::BuiltinFont::Helvetica),
@@ -27,7 +25,75 @@ pub fn generar(bank: &Bank, txn: &TxnRow, fecha: &str) -> anyhow::Result<Vec<u8>
             include_bytes!("../fonts/arialbd.ttf").to_vec(),
             Some(printpdf::BuiltinFont::HelveticaBoldOblique),
         )?,
+    })
+}
+
+/// Resumen de transacciones para el panel de administración (A4 horizontal).
+pub fn listado(rows: &[crate::handlers::admin::AdminTxn]) -> anyhow::Result<Vec<u8>> {
+    use genpdf::elements::{FrameCellDecorator, TableLayout};
+    use genpdf::Element;
+
+    let mut doc = genpdf::Document::new(familia()?);
+    doc.set_title("PaySim - Resumen de transacciones");
+    doc.set_paper_size(genpdf::Size::new(297, 210));
+    let mut decorator = genpdf::SimplePageDecorator::new();
+    decorator.set_margins(10);
+    doc.set_page_decorator(decorator);
+
+    let bogota = chrono::FixedOffset::west_opt(5 * 3600).unwrap();
+    let fmt = |t: chrono::DateTime<chrono::Utc>| t.with_timezone(&bogota).format("%d/%m/%Y %H:%M").to_string();
+    let celda = |s: String, bold: bool| {
+        let mut st = Style::new().with_font_size(7);
+        if bold {
+            st = st.bold();
+        }
+        Paragraph::new(StyledString::new(s, st)).padded(1)
     };
+
+    doc.push(Paragraph::new(StyledString::new(
+        "PaySim - Resumen de transacciones".to_string(),
+        Style::new().with_font_size(15).bold(),
+    )));
+    doc.push(Paragraph::new(StyledString::new(
+        format!("Generado: {}  |  Registros: {}", fmt(chrono::Utc::now()), rows.len()),
+        Style::new().with_font_size(8),
+    )));
+    doc.push(Break::new(1));
+
+    let mut tabla = TableLayout::new(vec![2, 2, 2, 1, 3, 3, 2, 2, 3]);
+    tabla.set_cell_decorator(FrameCellDecorator::new(true, true, false));
+    let mut cab = tabla.row();
+    for h in ["Referencia", "Estado", "Monto COP", "Moneda", "Comercio", "Cliente", "Documento", "Banco", "Fecha"] {
+        cab = cab.element(celda(h.to_string(), true));
+    }
+    cab.push().map_err(|e| anyhow::anyhow!("{e}"))?;
+
+    for t in rows {
+        tabla
+            .row()
+            .element(celda(t.reference.clone(), false))
+            .element(celda(t.status.clone(), false))
+            .element(celda(fmt_cop(t.amount_cop), false))
+            .element(celda(t.currency.clone(), false))
+            .element(celda(t.merchant_name.clone(), false))
+            .element(celda(t.customer_name.clone(), false))
+            .element(celda(t.doc_number.clone(), false))
+            .element(celda(t.bank.clone().unwrap_or_else(|| "-".into()), false))
+            .element(celda(fmt(t.created_at), false))
+            .push()
+            .map_err(|e| anyhow::anyhow!("{e}"))?;
+    }
+    doc.push(tabla);
+
+    let mut out = Vec::new();
+    doc.render(&mut out)?;
+    Ok(out)
+}
+
+/// Recibo PDF del pago (req. 13), inspirado en los recibos de muestra
+/// de Bancolombia y BBVA que están en /recibos.
+pub fn generar(bank: &Bank, txn: &TxnRow, fecha: &str) -> anyhow::Result<Vec<u8>> {
+    let family = familia()?;
 
     let mut doc = genpdf::Document::new(family);
     doc.set_title(format!("Recibo de pago {}", txn.reference));
