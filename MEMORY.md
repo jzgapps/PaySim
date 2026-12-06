@@ -65,7 +65,7 @@ paysim/
 - [x] Cliente Tauri: edición de usuarios y APIKeys (modales PATCH /v1/admin/users/{id} y /v1/admin/apikeys/{id})
 - [x] Cliente Tauri: exportar PDF de transacciones (impresión del navegador)
 - [x] API: nuevo endpoint PATCH /v1/admin/users/{id} para editar nombre/correo
-- [x] Modo claro/oscuro en consola de APIKeys (gh-pages), sitio de prueba y retorno.html (oscuro por defecto)
+- [x] Modo claro/oscuro QUITADO de todos los sitios (fondo oscuro #0b1220 fijo)
 - [x] PDF recibo mejorado: encabezado banco, monto centrado, filas label: valor en misma línea
 - [x] Consola de APIKeys: botón "Editar" en cada APIKey para modificar nombre, callback, comercio y revocación
 - [x] AGENTS.md: regla para cerrar Tauri antes de ejecutar tauri build
@@ -79,7 +79,13 @@ paysim/
 - [x] Fondo oscuro #0b1220 en consola de APIKeys (gh-pages)
 - [x] Fondo oscuro #0b1220 en sitio de prueba y retorno.html (paysim-frontend)
 - [x] Quitado modo claro/oscuro de todos los sitios (fondo oscuro fijo)
+- [x] Responsive móvil mejorado en consola de APIKeys y sitio de prueba (tabla apilada en móviles)
+- [x] Frontend: secciones renumeradas (1. Configuración, 2. Datos del pago, 3. Simular callback, 4. Consultar estado)
+- [x] Frontend: sección de "Configurar URL de callback" ELIMINADA (no se usa)
 - [x] Cliente Tauri Windows .exe compilado (target/release/paysim-admin.exe)
+- [x] Cliente Tauri Windows .msi instalador compilado (bundle/msi/PaySim Admin_0.1.0_x64_en-US.msi)
+- [x] Ícono .ico agregado a client-windows/src-tauri/icons/icon.ico
+- [x] tauri.conf.json con bundle.active: true e icon: ["icons/icon.ico"]
 
 ## Trampas / avisos
 - **Credenciales de prueba local:** PostgreSQL18 local con usuario `postgres` / contraseña `postgres`,
