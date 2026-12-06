@@ -112,3 +112,5 @@ paysim/
 - 2026-12-06: Recibo PDF rehecho: fuentes Arial subseteadas (16 KB c/u, api/fonts) y embebidas (sin BuiltinFont: el espaciado de letras era enorme), monto sin solapes, datos en tabla de 2 columnas, últimos 4 dígitos solo numéricos. Verificado renderizando con PyMuPDF. Carpetas /recibos y /logos de la raíz sacadas del repo (git rm --cached + .gitignore; siguen en disco); los logos usados viven en api/logos. SMTP_URL se vaciará en Render por ahora.
 
 - 2026-12-06: paysim-frontend index.html: eliminado el JS huérfano de 'actualizar callback' (la sección ya no existía en el HTML y lanzaba TypeError onclick null).
+
+- 2026-12-06: Favicon PaySim en todas las páginas: <link rel=icon> añadido a bank_base.html (faltaba) y ruta /favicon.ico (mismo SVG) para endpoints sin HTML (JSON/PDF).

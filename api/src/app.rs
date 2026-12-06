@@ -34,6 +34,7 @@ pub fn router(state: AppState) -> Router {
         .route("/", get(crate::handlers::index))
         .route("/health", get(|| async { "ok" }))
         .route("/favicon.svg", get(|| async { ([("content-type", "image/svg+xml")], include_str!("../favicon.svg")) }))
+        .route("/favicon.ico", get(|| async { ([("content-type", "image/svg+xml")], include_str!("../favicon.svg")) }))
         .route("/logos/{slug}", get(logo))
         .route("/docs/API.md", get(crate::handlers::api_doc))
         // Auth consola (OAuth2 Google)
