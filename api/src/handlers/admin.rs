@@ -19,11 +19,8 @@ pub struct AdminConfig {
     pub admin_email: String,
 }
 
-/// GET /v1/admin/config — configuración de administración (email del admin).
-pub async fn admin_config(State(st): State<AppState>, headers: HeaderMap) -> Response {
-    if !es_admin(&st, &headers) {
-        return no_admin();
-    }
+/// GET /v1/admin/config — configuración de administración (email del admin, público).
+pub async fn admin_config(State(st): State<AppState>, _headers: HeaderMap) -> Response {
     axum::Json(AdminConfig {
         admin_email: st.cfg.admin_email.clone(),
     })
