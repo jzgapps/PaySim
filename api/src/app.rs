@@ -30,7 +30,9 @@ pub fn router(state: AppState) -> Router {
         .route("/v1/apikeys", get(crate::handlers::list_apikeys).post(crate::handlers::create_apikey))
         .route(
             "/v1/apikeys/{id}",
-            patch(crate::handlers::update_apikey).delete(crate::handlers::revoke_apikey),
+            get(crate::handlers::admin_get_apikey)
+                .patch(crate::handlers::admin_update_apikey)
+                .delete(crate::handlers::revoke_apikey),
         )
         // API para comercios (APIKey)
         .route("/v1/payments", post(crate::handlers::create_payment))

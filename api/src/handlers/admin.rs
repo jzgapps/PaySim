@@ -136,6 +136,38 @@ pub async fn admin_update_user(
     }
 }
 
+/// GET /v1/admin/apikeys/{id} — obtiene una APIKey individual (req. 18).
+pub async fn admin_get_apikey(
+    State(st): State<AppState>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> Response {
+    if !es_admin(&st, &headers) {
+        return no_admin();
+    }
+    let Ok(id) = uuid::Uuid::parse_str(&id) else {
+        return (StatusCode::BAD_REQUEST, "id inválido").into_response();
+    };
+
+    let row = sqlx::query_as::<_, AdminApiKey>(
+        "SELECT k.id, k.user_id, u.email AS user_email, k.app_name, k.key, k.callback_url, \
+         k.merchant_name, k.merchant_id, k.months, k.revoked, k.created_at, k.expires_at \
+         FROM api_keys k JOIN users u ON u.id = k.user_id WHERE k.id = $1",
+    )
+    .bind(id)
+    .fetch_optional(&st.pool)
+    .await;
+
+    match row {
+        Ok(Some(k)) => axum::Json(k).into_response(),
+        Ok(None) => (StatusCode::NOT_FOUND, "APIKey no encontrada").into_response(),
+        Err(e) => {
+            tracing::error!("admin get apikey: {e}");
+            (StatusCode::INTERNAL_SERVER_ERROR, "error consultando").into_response()
+        }
+    }
+}
+
 /// PATCH /v1/admin/apikeys/{id} — configuración/revocación (req. 18).
 pub async fn admin_update_apikey(
     State(st): State<AppState>,
