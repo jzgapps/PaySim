@@ -102,3 +102,5 @@ paysim/
 - 2026-12-06: Recibo PDF del banco: quitados caracteres fuera de WinAnsi (caja ─ y —) que corrompían el PDF; verificado con pypdf (parsea, 1 página). retorno.html del frontend: botón 'Volver al inicio' (index.html) y arreglado </script> duplicado.
 
 - 2026-12-06: paysim-frontend index.html: URL API y X-API-Key persisten en localStorage; campos de la sección 2 envueltos en div (label+input) para alinear bien; 'Respuesta de la API' sin número.
+
+- 2026-12-06: SMTP: nuevas variables SMTP_USER y SMTP_PASSWORD (se quitan espacios de la contraseña de aplicación de Google); SMTP_URL ahora puede ser solo smtps://smtp.gmail.com:465. Documentado en .env.example. Render: añadir SMTP_USER/SMTP_PASSWORD.

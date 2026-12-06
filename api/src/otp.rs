@@ -49,7 +49,11 @@ pub async fn enviar(cfg: &Config, txn: &TxnRow, codigo: &str) -> Result<bool> {
         .header(ContentType::TEXT_HTML)
         .body(html_email(codigo, &txn.merchant_name))?;
 
-    let transport = AsyncSmtpTransport::<Tokio1Executor>::from_url(smtp_url)?.build();
+    let mut builder = AsyncSmtpTransport::<Tokio1Executor>::from_url(smtp_url)?;
+    if let (Some(u), Some(p)) = (&cfg.smtp_user, &cfg.smtp_password) {
+        builder = builder.credentials(lettre::transport::smtp::authentication::Credentials::new(u.clone(), p.clone()));
+    }
+    let transport = builder.build();
     transport.send(email).await.context("falló el envío SMTP")?;
     Ok(true)
 }

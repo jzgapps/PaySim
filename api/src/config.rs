@@ -13,6 +13,9 @@ pub struct Config {
     /// smtps://user:pass@host:465 o smtp://user:pass@host:587?tls=required
     /// Si no está, el OTP se muestra en pantalla (modo demo).
     pub smtp_url: Option<String>,
+    /// Credenciales aparte de la URL (Gmail: contraseña de aplicación).
+    pub smtp_user: Option<String>,
+    pub smtp_password: Option<String>,
     pub from_email: String,
     pub from_name: String,
     /// Token Bearer para /v1/admin/* (cliente Windows Tauri).
@@ -34,6 +37,8 @@ impl Config {
             google_client_id: get("GOOGLE_CLIENT_ID").unwrap_or_default(),
             google_client_secret: get("GOOGLE_CLIENT_SECRET").unwrap_or_default(),
             smtp_url: get("SMTP_URL").filter(|s| !s.trim().is_empty()),
+            smtp_user: get("SMTP_USER").filter(|s| !s.trim().is_empty()),
+            smtp_password: get("SMTP_PASSWORD").map(|s| s.replace(' ', "")).filter(|s| !s.is_empty()),
             from_email: get("SMTP_FROM").unwrap_or_else(|| "no-reply@paysim.test".into()),
             from_name: get("SMTP_FROM_NAME").unwrap_or_else(|| "PaySim".into()),
             admin_token: get("ADMIN_TOKEN").unwrap_or_else(|| "paysim-admin-local".into()),
