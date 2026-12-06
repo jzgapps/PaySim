@@ -17,6 +17,8 @@ pub struct Config {
     pub from_name: String,
     /// Token Bearer para /v1/admin/* (cliente Windows Tauri).
     pub admin_token: String,
+    /// Correo del administrador para solicitudes de cambios en APIKeys.
+    pub admin_email: String,
     /// Secreto HMAC para firmar los parámetros del callback.
     pub callback_secret: String,
 }
@@ -35,6 +37,7 @@ impl Config {
             from_email: get("SMTP_FROM").unwrap_or_else(|| "no-reply@paysim.test".into()),
             from_name: get("SMTP_FROM_NAME").unwrap_or_else(|| "PaySim".into()),
             admin_token: get("ADMIN_TOKEN").unwrap_or_else(|| "paysim-admin-local".into()),
+            admin_email: get("ADMIN_EMAIL").unwrap_or_else(|| "admin@paysim.test".into()),
             callback_secret: get("CALLBACK_SECRET").unwrap_or_else(|| "paysim-callback-local".into()),
         })
     }

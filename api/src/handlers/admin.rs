@@ -14,6 +14,22 @@ fn no_admin() -> Response {
     (StatusCode::UNAUTHORIZED, "token de administrador inválido").into_response()
 }
 
+#[derive(Serialize)]
+pub struct AdminConfig {
+    pub admin_email: String,
+}
+
+/// GET /v1/admin/config — configuración de administración (email del admin).
+pub async fn admin_config(State(st): State<AppState>, headers: HeaderMap) -> Response {
+    if !es_admin(&st, &headers) {
+        return no_admin();
+    }
+    axum::Json(AdminConfig {
+        admin_email: st.cfg.admin_email.clone(),
+    })
+    .into_response()
+}
+
 #[derive(Serialize, sqlx::FromRow)]
 pub struct AdminUser {
     pub id: uuid::Uuid,

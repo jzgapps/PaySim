@@ -43,6 +43,7 @@ pub fn router(state: AppState) -> Router {
         .route("/v1/admin/apikeys", get(crate::handlers::admin_apikeys))
         .route("/v1/admin/apikeys/{id}", patch(crate::handlers::admin_update_apikey))
         .route("/v1/admin/transactions", get(crate::handlers::admin_transactions))
+        .route("/v1/admin/config", get(crate::handlers::admin_config))
         // Flujo de pago en el portal bancario simulado
         .route("/pago/{referencia}", get(crate::handlers::selection_page).post(crate::handlers::save_selection))
         .route("/pago/{referencia}/login", get(crate::handlers::login_page).post(crate::handlers::login_post))
