@@ -204,16 +204,7 @@ let API=localStorage.getItem('admin_api')||'https://paysim-rbem.onrender.com';
 let TOK=localStorage.getItem('admin_tok')||'';
 
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fecha=t=>{
-  if(!t) return '—';
-  try {
-    const d=new Date(t);
-    if(isNaN(d.getTime())) return '—';
-    return d.toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'});
-  } catch(e) {
-    return '—';
-  }
-};
+const fecha=t=>new Date(t).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'});
 const cop=n=>('$ '+Number(n).toLocaleString('es-CO'));
 
 async function req(metodo,ruta,body){
@@ -256,16 +247,16 @@ async function cargarUsuarios(){
   const u=await get('/v1/admin/users');
   $('#t-usuarios').innerHTML=tabla(u,['email','name','apikeys','created_at','accion'],
     {created_at:v=>fecha(v),
-     accion:v=>`<button class="sec" onclick="abrirUser('${esc(v.id)}','${esc(v.name)}','${esc(v.email)}')">Editar</button>`});
+     accion:(v,f)=>`<button class="sec" onclick="abrirUser('${esc(f.id)}','${esc(f.name)}','${esc(f.email)}')">Editar</button>`});
 }
 
 async function cargarApikeys(){
   const k=await get('/v1/admin/apikeys');
   $('#t-apikeys').innerHTML=tabla(k,['user_email','app_name','key','merchant_name','months','revoked','expires_at','accion'],
-    {key:v=>'<span class="key">'+esc(typeof v==='string'?v:(v&&v.key)?v.key:String(v))+'</span>',
-     revoked:v=>v===true||v==='true'?'<span class="pill bad">Revocada</span>':'<span class="pill ok">Activa</span>',
+    {key:v=>'<span class="key">'+esc(v)+'</span>',
+     revoked:v=>v?'<span class="pill bad">Revocada</span>':'<span class="pill ok">Activa</span>',
      expires_at:v=>fecha(v),
-     accion:v=>`<button class="sec" onclick="abrirApikey('${esc(v.id)}','${esc(v.app_name)}','${esc(v.callback_url)}','${esc(v.merchant_name)}','${esc(v.merchant_id)}',${v.revoked})">Editar</button>`});
+     accion:(v,f)=>`<button class="sec" onclick="abrirApikey('${esc(f.id)}','${esc(f.app_name)}','${esc(f.callback_url)}','${esc(f.merchant_name)}','${esc(f.merchant_id)}',${f.revoked})">Editar</button>`});
 }
 
 async function cargarTrans(){
@@ -280,7 +271,7 @@ function tabla(filas,cols,fmt){
   const cab=cols.map(c=>'<th>'+c.replace(/_/g,' ')+'</th>').join('');
   const body=filas.map(f=>'<tr>'+cols.map(c=>{
     const v=f[c]; const g=fmt&&fmt[c];
-    return '<td>'+(g?g(f):esc(v==null?'—':v))+'</td>';
+    return '<td>'+(g?g(v,f):esc(v==null?'—':v))+'</td>';
   }).join('')+'</tr>').join('');
   return '<div style="overflow:auto"><table><thead><tr>'+cab+'</tr></thead><tbody>'+body+'</tbody></table></div>';
 }
@@ -325,7 +316,7 @@ $('#mak-guardar').onclick=async ()=>{
     await req('PATCH','/v1/admin/apikeys/'+encodeURIComponent(id),body);
     $('#mak-msg').innerHTML='<span style="color:#4ade80">Guardado ✓</span>';
     setTimeout(()=>{ cerrar('modal-apikey'); cargarApikeys(); },800);
-  }catch(e){ $('#mu-msg').innerHTML='<span class="err">'+esc(e.message)+'</span>'; }
+  }catch(e){ $('#mak-msg').innerHTML='<span class="err">'+esc(e.message)+'</span>'; }
 };
 
 // cerrar modal al hacer clic fuera
