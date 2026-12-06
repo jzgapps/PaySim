@@ -72,11 +72,11 @@
   <div class="card" id="cfg">
     <h1>Conexión</h1>
     <div class="row">
-      <label>URL de la API<input id="api" placeholder="http://localhost:3000"></label>
+      <label>URL de la API<input id="api" placeholder="https://paysim-rbem.onrender.com"></label>
       <label>ADMIN_TOKEN<input id="tok" type="password" placeholder="paysim-admin-local-2026"></label>
       <button class="act" id="btn-conectar">Conectar</button>
     </div>
-    <div id="cfg-msg" class="mut">Se guarda en este equipo. Necesitas el token configurado en la API (ADMIN_TOKEN).</div>
+    <div id="cfg-msg" class="mut">Configura la URL de la API y tu ADMIN_TOKEN, luego haz clic en Conectar.</div>
   </div>
 
   <div id="vistas">
@@ -117,9 +117,7 @@
     <section id="v-trans" hidden>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-          <div>
-            <h1>Historial de transacciones</h1>
-          </div>
+          <div><h1>Historial de transacciones</h1></div>
           <div class="row" style="grid-template-columns:auto 1fr auto">
             <label>Límite<input id="lim" type="number" value="100" min="1" max="500"></label>
             <label>&nbsp;</label>
@@ -176,9 +174,7 @@
       <label>ID comercio<input id="mak-mid"></label>
     </div>
     <div class="row">
-      <label>
-        <input type="checkbox" id="mak-rev"> <span class="mut">Revocada</span>
-      </label>
+      <label><input type="checkbox" id="mak-rev"> <span class="mut">Revocada</span></label>
     </div>
     <div class="btns">
       <button class="sec" onclick="cerrar('modal-apikey')">Cancelar</button>
@@ -190,7 +186,7 @@
 
 <script>
 const $=s=>document.querySelector(s);
-let API=localStorage.getItem('admin_api')||'http://localhost:3000';
+let API=localStorage.getItem('admin_api')||'https://paysim-rbem.onrender.com';
 let TOK=localStorage.getItem('admin_tok')||'';
 
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -315,6 +311,7 @@ document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{ if(e.target===m) c
 // ---- exportar PDF (imprimir) ----
 $('#btn-pdf').onclick=()=>{
   const cont=$('#t-trans').innerHTML;
+  if(!cont||cont.includes('Sin datos')){ alert('No hay datos para exportar'); return; }
   const win=window.open('','_blank');
   win.document.write(`
     <html><head><title>PaySim — Transacciones</title>
@@ -337,6 +334,8 @@ $('#btn-pdf').onclick=()=>{
 
 $('#btn-conectar').onclick=async ()=>{
   API=$('#api').value.trim(); TOK=$('#tok').value.trim();
+  if(!API){ $('#cfg-msg').innerHTML='<span class="err">Ingresa la URL de la API</span>'; return; }
+  if(!TOK){ $('#cfg-msg').innerHTML='<span class="err">Ingresa el ADMIN_TOKEN</span>'; return; }
   localStorage.setItem('admin_api',API); localStorage.setItem('admin_tok',TOK);
   $('#cfg-msg').innerHTML='<span class="mut">Conectando…</span>';
   try{
