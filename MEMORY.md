@@ -62,6 +62,13 @@ paysim/
 - [x] Despliegue Render: https://paysim-rbem.onrender.com
 - [x] Sitio de prueba: https://jzgapps.github.io/paysim-frontend/ + retorno.html
 - [x] Favicon en ambos sitios GH Pages
+- [x] Cliente Tauri: edición de usuarios y APIKeys (modales PATCH /v1/admin/users/{id} y /v1/admin/apikeys/{id})
+- [x] Cliente Tauri: exportar PDF de transacciones (impresión del navegador)
+- [x] API: nuevo endpoint PATCH /v1/admin/users/{id} para editar nombre/correo
+
+## Pendientes
+- [ ] Push de todos los cambios a main y gh-pages
+- [ ] Verificar compilación de API con nuevo endpoint
 
 ## Trampas / avisos
 - **Credenciales de prueba local:** PostgreSQL18 local con usuario `postgres` / contraseña `postgres`,

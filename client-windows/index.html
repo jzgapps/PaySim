@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PaySim — Administración</title>
 <style>
   :root{--bg:#0b1220;--card:#131c2e;--line:#22304a;--txt:#e6edf7;--mut:#8fa3c0;--acc:#4f8cff;--ok:#22c55e;--bad:#ef4444}
@@ -22,6 +23,8 @@
   label{display:block;margin-bottom:10px;font-size:12px;color:var(--mut)}
   .row{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end}
   button.act{font:inherit;border:0;border-radius:8px;padding:9px 15px;cursor:pointer;background:var(--acc);color:#fff;font-weight:600}
+  button.sec{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer;background:transparent;color:var(--mut);font-size:12px}
+  button.sec:hover{border-color:var(--acc);color:var(--acc)}
   .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700}
   .ok{background:#12341d;color:#4ade80}.bad{background:#3a1414;color:#f87171}.pen{background:#3a2f10;color:#fbbf24}
   .key{font-family:Consolas,monospace;font-size:12px;color:#9fd0ff}
@@ -30,6 +33,26 @@
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .stat{background:#0b1322;border:1px solid var(--line);border-radius:10px;padding:14px}
   .stat b{font-size:24px;display:block}
+  .actions{white-space:nowrap}
+  /* Modales */
+  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;align-items:center;justify-content:center}
+  .modal.open{display:flex}
+  .modal .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;min-width:360px;max-width:520px;width:90%}
+  .modal h2{margin:0 0 16px;font-size:17px}
+  .modal .row{grid-template-columns:1fr;gap:12px}
+  .modal .btns{display:flex;gap:10px;margin-top:18px}
+  .modal button.act{flex:1}
+  .modal button.sec{flex:1}
+  .close{position:absolute;top:14px;right:18px;background:none;border:none;color:var(--mut);cursor:pointer;font-size:16px}
+  /* Impresión */
+  @media print{
+    body{background:#fff;color:#000}
+    header,.modal,.actions button.sec,.row button.act:not(#btn-pdf){display:none !important}
+    .card{border:none;box-shadow:none;margin:0;padding:0}
+    table{font-size:11px}
+    .no-print{display:none !important}
+    .mut{color:#555}
+  }
   @media(max-width:900px){.row{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}}
 </style>
 </head>
@@ -71,24 +94,99 @@
     </section>
 
     <!-- USUARIOS -->
-    <section id="v-usuarios" hidden><div class="card"><h1>Personas registradas</h1><div id="t-usuarios"></div></div></section>
+    <section id="v-usuarios" hidden>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <h1>Personas registradas</h1>
+        </div>
+        <div id="t-usuarios"></div>
+      </div>
+    </section>
 
     <!-- APIKEYS -->
-    <section id="v-apikeys" hidden><div class="card"><h1>Todas las APIKeys</h1><div id="t-apikeys"></div></div></section>
+    <section id="v-apikeys" hidden>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <h1>Todas las APIKeys</h1>
+        </div>
+        <div id="t-apikeys"></div>
+      </div>
+    </section>
 
     <!-- TRANSACCIONES -->
     <section id="v-trans" hidden>
       <div class="card">
-        <h1>Historial de transacciones</h1>
-        <div class="row" style="grid-template-columns:1fr auto">
-          <label>Límite<input id="lim" type="number" value="100" min="1" max="500"></label>
-          <button class="act" id="btn-trans">Actualizar</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <div>
+            <h1>Historial de transacciones</h1>
+          </div>
+          <div class="row" style="grid-template-columns:auto 1fr auto">
+            <label>Límite<input id="lim" type="number" value="100" min="1" max="500"></label>
+            <label>&nbsp;</label>
+            <button class="act" id="btn-trans">Actualizar</button>
+            <button class="act" id="btn-pdf">Exportar PDF</button>
+          </div>
         </div>
         <div id="t-trans"></div>
       </div>
     </section>
   </div>
 </main>
+
+<!-- MODAL: Editar usuario -->
+<div id="modal-user" class="modal">
+  <div class="panel">
+    <button class="close" onclick="cerrar('modal-user')">&times;</button>
+    <h2>Editar usuario</h2>
+    <div class="row">
+      <label>ID<input id="mu-id" readonly></label>
+    </div>
+    <div class="row">
+      <label>Nombre<input id="mu-name"></label>
+    </div>
+    <div class="row">
+      <label>Correo<input id="mu-email" type="email"></label>
+    </div>
+    <div class="btns">
+      <button class="sec" onclick="cerrar('modal-user')">Cancelar</button>
+      <button class="act" id="mu-guardar">Guardar</button>
+    </div>
+    <div id="mu-msg" class="mut" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- MODAL: Editar APIKey -->
+<div id="modal-apikey" class="modal">
+  <div class="panel">
+    <button class="close" onclick="cerrar('modal-apikey')">&times;</button>
+    <h2>Editar APIKey</h2>
+    <div class="row">
+      <label>ID<input id="mak-id" readonly></label>
+    </div>
+    <div class="row">
+      <label>Nombre de la app<input id="mak-app"></label>
+    </div>
+    <div class="row">
+      <label>URL de callback<input id="mak-cb" placeholder="https://tucomercio.com/retorno"></label>
+    </div>
+    <div class="row">
+      <label>Nombre comercio<input id="mak-mname"></label>
+    </div>
+    <div class="row">
+      <label>ID comercio<input id="mak-mid"></label>
+    </div>
+    <div class="row">
+      <label>
+        <input type="checkbox" id="mak-rev"> <span class="mut">Revocada</span>
+      </label>
+    </div>
+    <div class="btns">
+      <button class="sec" onclick="cerrar('modal-apikey')">Cancelar</button>
+      <button class="act" id="mak-guardar">Guardar</button>
+    </div>
+    <div id="mak-msg" class="mut" style="margin-top:10px"></div>
+  </div>
+</div>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -99,11 +197,17 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const fecha=t=>new Date(t).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'});
 const cop=n=>('$ '+Number(n).toLocaleString('es-CO'));
 
-async function get(ruta){
-  const r=await fetch(API.replace(/\/+$/,'')+ruta,{headers:{'Authorization':'Bearer '+TOK}});
-  if(!r.ok) throw new Error(r.status===401?'ADMIN_TOKEN inválido':'Error '+r.status);
-  return r.json();
+async function req(metodo,ruta,body){
+  const h={'Authorization':'Bearer '+TOK};
+  if(body) h['Content-Type']='application/json';
+  const r=await fetch(API.replace(/\/+$/,'')+ruta,{method:metodo,headers:h,body:body?JSON.stringify(body):undefined});
+  const txt=await r.text();
+  let data; try{data=txt?JSON.parse(txt):{}}catch(e){data={error:txt}}
+  if(!r.ok) throw new Error(data.error||`Error ${r.status}`);
+  return data;
 }
+
+async function get(ruta){ return req('GET',ruta); }
 
 function pill(s){
   const c=s==='EXITOSO'?'ok':(s==='CANCELADA'?'pen':'bad');
@@ -131,15 +235,18 @@ async function cargarResumen(){
 
 async function cargarUsuarios(){
   const u=await get('/v1/admin/users');
-  $('#t-usuarios').innerHTML=tabla(u,['email','name','apikeys','created_at'],{created_at:v=>fecha(v)});
+  $('#t-usuarios').innerHTML=tabla(u,['email','name','apikeys','created_at','accion'],
+    {created_at:v=>fecha(v),
+     accion:v=>`<button class="sec" onclick="abrirUser('${esc(v.id)}','${esc(v.name)}','${esc(v.email)}')">Editar</button>`});
 }
 
 async function cargarApikeys(){
   const k=await get('/v1/admin/apikeys');
-  $('#t-apikeys').innerHTML=tabla(k,['user_email','app_name','key','merchant_name','months','revoked','expires_at'],
+  $('#t-apikeys').innerHTML=tabla(k,['user_email','app_name','key','merchant_name','months','revoked','expires_at','accion'],
     {key:v=>'<span class="key">'+esc(v)+'</span>',
      revoked:v=>v?'<span class="pill bad">Revocada</span>':'<span class="pill ok">Activa</span>',
-     expires_at:v=>fecha(v)});
+     expires_at:v=>fecha(v),
+     accion:v=>`<button class="sec" onclick="abrirApikey('${esc(v.id)}','${esc(v.app_name)}','${esc(v.callback_url)}','${esc(v.merchant_name)}','${esc(v.merchant_id)}',${v.revoked})">Editar</button>`});
 }
 
 async function cargarTrans(){
@@ -158,6 +265,75 @@ function tabla(filas,cols,fmt){
   }).join('')+'</tr>').join('');
   return '<div style="overflow:auto"><table><thead><tr>'+cab+'</tr></thead><tbody>'+body+'</tbody></table></div>';
 }
+
+// ---- modales ----
+function abrir(id){ document.getElementById(id).classList.add('open'); }
+function cerrar(id){ document.getElementById(id).classList.remove('open'); }
+
+function abrirUser(id,name,email){
+  $('#mu-id').value=id; $('#mu-name').value=name; $('#mu-email').value=email;
+  $('#mu-msg').textContent='';
+  abrir('modal-user');
+}
+$('#mu-guardar').onclick=async ()=>{
+  const id=$('#mu-id').value;
+  const name=$('#mu-name').value.trim();
+  const email=$('#mu-email').value.trim();
+  if(!name||!email){ $('#mu-msg').innerHTML='<span class="err">Nombre y correo son obligatorios</span>'; return; }
+  try{
+    await req('PATCH','/v1/admin/users/'+encodeURIComponent(id),{name,email});
+    $('#mu-msg').innerHTML='<span style="color:#4ade80">Guardado ✓</span>';
+    setTimeout(()=>{ cerrar('modal-user'); cargarUsuarios(); },800);
+  }catch(e){ $('#mu-msg').innerHTML='<span class="err">'+esc(e.message)+'</span>'; }
+};
+
+function abrirApikey(id,app,cb,mname,mid,rev){
+  $('#mak-id').value=id; $('#mak-app').value=app; $('#mak-cb').value=cb;
+  $('#mak-mname').value=mname; $('#mak-mid').value=mid; $('#mak-rev').checked=rev;
+  $('#mak-msg').textContent='';
+  abrir('modal-apikey');
+}
+$('#mak-guardar').onclick=async ()=>{
+  const id=$('#mak-id').value;
+  const body={
+    app_name:$('#mak-app').value.trim(),
+    callback_url:$('#mak-cb').value.trim(),
+    merchant_name:$('#mak-mname').value.trim(),
+    merchant_id:$('#mak-mid').value.trim(),
+    revoked:$('#mak-rev').checked
+  };
+  try{
+    await req('PATCH','/v1/admin/apikeys/'+encodeURIComponent(id),body);
+    $('#mak-msg').innerHTML='<span style="color:#4ade80">Guardado ✓</span>';
+    setTimeout(()=>{ cerrar('modal-apikey'); cargarApikeys(); },800);
+  }catch(e){ $('#mak-msg').innerHTML='<span class="err">'+esc(e.message)+'</span>'; }
+};
+
+// cerrar modal al hacer clic fuera
+document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{ if(e.target===m) cerrar(m.id); });
+
+// ---- exportar PDF (imprimir) ----
+$('#btn-pdf').onclick=()=>{
+  const cont=$('#t-trans').innerHTML;
+  const win=window.open('','_blank');
+  win.document.write(`
+    <html><head><title>PaySim — Transacciones</title>
+    <style>
+      body{font-family:sans-serif;color:#000;padding:20px}
+      h1{font-size:18px;margin-bottom:10px}
+      table{width:100%;border-collapse:collapse;font-size:12px}
+      th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ccc}
+      th{background:#eee;text-transform:uppercase;font-size:11px}
+      .mut{color:#666;font-size:11px}
+    </style>
+    </head><body>
+    <h1>PaySim — Resumen de transacciones</h1>
+    <div class="mut">Generado: ${fecha(new Date())}</div>
+    ${cont}
+    </body></html>`);
+  win.document.close();
+  win.print();
+};
 
 $('#btn-conectar').onclick=async ()=>{
   API=$('#api').value.trim(); TOK=$('#tok').value.trim();

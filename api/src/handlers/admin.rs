@@ -82,6 +82,60 @@ pub async fn admin_apikeys(State(st): State<AppState>, headers: HeaderMap) -> Re
     }
 }
 
+#[derive(Deserialize)]
+pub struct UpdateUserRequest {
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub email: Option<String>,
+}
+
+/// PATCH /v1/admin/users/{id} — editar nombre/correo de usuario (req. 18).
+pub async fn admin_update_user(
+    State(st): State<AppState>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    Json(req): Json<UpdateUserRequest>,
+) -> Response {
+    if !es_admin(&st, &headers) {
+        return no_admin();
+    }
+    let Ok(id) = uuid::Uuid::parse_str(&id) else {
+        return (StatusCode::BAD_REQUEST, "id inválido").into_response();
+    };
+
+    let actual = sqlx::query(
+        "SELECT email, name FROM users WHERE id = $1",
+    )
+    .bind(id)
+    .fetch_optional(&st.pool)
+    .await;
+    let Some(row) = actual.ok().flatten() else {
+        return (StatusCode::NOT_FOUND, "Usuario no encontrado").into_response();
+    };
+
+    let name = req.name.unwrap_or_else(|| row.get::<String, _>(1));
+    let email = req.email.unwrap_or_else(|| row.get::<String, _>(0));
+
+    let upd = sqlx::query(
+        "UPDATE users SET name=$1, email=$2 WHERE id=$3 RETURNING id",
+    )
+    .bind(name.trim())
+    .bind(email.trim())
+    .bind(id)
+    .fetch_optional(&st.pool)
+    .await;
+
+    match upd {
+        Ok(Some(_)) => (StatusCode::NO_CONTENT, "").into_response(),
+        Ok(None) => (StatusCode::NOT_FOUND, "Usuario no encontrado").into_response(),
+        Err(e) => {
+            tracing::error!("admin patch user: {e}");
+            (StatusCode::INTERNAL_SERVER_ERROR, "error actualizando").into_response()
+        }
+    }
+}
+
 /// PATCH /v1/admin/apikeys/{id} — configuración/revocación (req. 18).
 pub async fn admin_update_apikey(
     State(st): State<AppState>,
