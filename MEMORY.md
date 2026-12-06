@@ -100,3 +100,5 @@ paysim/
 - 2026-12-06: Exportar PDF en el .exe (Opción B): API GET /v1/admin/transactions.pdf (ADMIN_TOKEN, genpdf, receipt::listado); Tauri con comando guardar_pdf (guarda en Descargas y abre) + withGlobalTauri. Probado el endpoint en local (401 sin token, PDF válido); el .exe lo prueba el usuario. Hay que redesplegar Render.
 
 - 2026-12-06: Recibo PDF del banco: quitados caracteres fuera de WinAnsi (caja ─ y —) que corrompían el PDF; verificado con pypdf (parsea, 1 página). retorno.html del frontend: botón 'Volver al inicio' (index.html) y arreglado </script> duplicado.
+
+- 2026-12-06: paysim-frontend index.html: URL API y X-API-Key persisten en localStorage; campos de la sección 2 envueltos en div (label+input) para alinear bien; 'Respuesta de la API' sin número.
