@@ -67,6 +67,8 @@ paysim/
 - [x] API: nuevo endpoint PATCH /v1/admin/users/{id} para editar nombre/correo
 - [x] Modo claro/oscuro en consola de APIKeys (gh-pages), sitio de prueba y retorno.html (oscuro por defecto)
 - [x] PDF recibo mejorado: encabezado banco, monto centrado, filas label: valor en misma línea
+- [x] Consola de APIKeys: botón "Editar" en cada APIKey para modificar nombre, callback, comercio y revocación
+- [x] AGENTS.md: regla para cerrar Tauri antes de ejecutar tauri build
 
 ## Trampas / avisos
 - **Credenciales de prueba local:** PostgreSQL18 local con usuario `postgres` / contraseña `postgres`,
