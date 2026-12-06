@@ -71,6 +71,7 @@
     <p class="mut">Con tu APIKey puedes configurar la URL de callback y los datos del comercio, y recibir pagos simulados estilo PSE.</p>
     <p><button id="btn-google">Entrar con Google</button></p>
     <p class="mut">¿API base? <input id="api-base" style="max-width:420px;display:inline-block" placeholder="https://paysim.vercel.app"></p>
+    <p class="mut">ADMIN Token <input id="admin-token" style="max-width:420px;display:inline-block" placeholder="ADMIN_TOKEN para editar/revocar"></p>
   </section>
 
   <!-- PANEL -->
@@ -160,6 +161,7 @@
 <script>
 const $ = s => document.querySelector(s);
 let TOKEN = null;
+let ADMIN_TOKEN = null;
 
 // Base de la API: localStorage > configuración > mismo origen
 function apiBase(){
@@ -177,10 +179,11 @@ function toast(msg){
   setTimeout(()=>t.remove(),2600);
 }
 
-async function api(metodo, ruta, body){
+async function api(metodo, ruta, body, admin=false){
+  const token = admin ? ADMIN_TOKEN : TOKEN;
   const r = await fetch(apiBase()+ruta, {
     method: metodo,
-    headers: Object.assign({'Authorization':'Bearer '+TOKEN}, body?{'Content-Type':'application/json'}:{}),
+    headers: Object.assign({'Authorization':'Bearer '+token}, body?{'Content-Type':'application/json'}:{}),
     body: body?JSON.stringify(body):undefined
   });
   if (r.status===401){ cerrarSesion(); throw new Error('Sesión expirada'); }
@@ -210,7 +213,13 @@ function cerrarSesion(){
 $('#btn-google').onclick = ()=>{
   const base = $('#api-base').value.trim();
   if (base) localStorage.setItem('paysim_api', base.replace(/\/+$/,''));
+  const at = $('#admin-token').value.trim();
+  if (at) localStorage.setItem('paysim_admin_token', at);
   location.href = apiBase()+'/auth/google?origin='+encodeURIComponent(location.origin+'/PaySim');
+};
+$('#admin-token').oninput = ()=>{
+  const at = $('#admin-token').value.trim();
+  if (at) localStorage.setItem('paysim_admin_token', at);
 };
 
 // ---- panel ----
@@ -269,7 +278,7 @@ function pintar(keys){
   });
   t.querySelectorAll('[data-rev]').forEach(b=>b.onclick=async()=>{
     if (!confirm('¿Revocar esta APIKey? Dejará de funcionar de inmediato.')) return;
-    try{ await api('DELETE','/v1/apikeys/'+b.dataset.rev); toast('APIKey revocada'); await cargar(); }
+    try{ await api('DELETE','/v1/apikeys/'+b.dataset.rev,null,true); toast('APIKey revocada'); await cargar(); }
     catch(e){ toast(e.message); }
   });
 }
@@ -290,7 +299,7 @@ $('#btn-crear').onclick = async ()=>{
     merchant_id: $('#f-mid').value.trim()
   };
   try{
-    const k = await api('POST','/v1/apikeys',body);
+    const k = await api('POST','/v1/apikeys',body,true);
     toast('APIKey creada: '+k.key);
     $('#f-app').value=''; $('#f-cb').value=''; $('#f-mname').value=''; $('#f-mid').value='';
     await cargar();
@@ -308,7 +317,7 @@ $('#mak-guardar').onclick = async ()=>{
     revoked:$('#mak-rev').checked
   };
   try{
-    await api('PATCH','/v1/apikeys/'+encodeURIComponent(id),body);
+    await api('PATCH','/v1/apikeys/'+encodeURIComponent(id),body,true);
     $('#mak-msg').innerHTML='<span style="color:#4ade80">Guardado ✓</span>';
     setTimeout(()=>{ cerrar('modal-apikey'); cargar(); },800);
   }catch(e){ $('#mak-msg').innerHTML='<span class="err">'+esc(e.message)+'</span>'; }
@@ -328,6 +337,7 @@ function ejemplo(){
 
 (async ()=>{
   $('#api-base').value = localStorage.getItem('paysim_api') || '';
+  $('#admin-token').value = localStorage.getItem('paysim_admin_token') || '';
   leerFragmento();
   ejemplo();
   if (TOKEN){
