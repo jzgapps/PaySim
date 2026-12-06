@@ -6,47 +6,47 @@
 <title>{% block title %}PaySim{% endblock %}</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f6fb;color:#111827}
-.ps-header{background:#0f172a;color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0b1220;color:#e6edf7}
+.ps-header{background:#0b1220;color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ps-logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:bold}
 .ps-logo .dot{width:14px;height:14px;border-radius:50%;background:#6366f1;display:inline-block}
 .ps-tag{font-size:12px;background:#1e293b;padding:5px 10px;border-radius:20px;color:#c7d2fe}
 .wrap{max-width:960px;margin:28px auto;padding:0 16px}
-.card{background:#fff;border-radius:14px;border:1px solid #e5e9f2;padding:22px;box-shadow:0 4px 16px rgba(15,23,42,.05)}
+.card{background:#131c2e;border-radius:14px;border:1px solid #22304a;padding:22px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 h1{font-size:24px;margin:0 0 6px}
 h2{font-size:17px;margin:22px 0 10px}
-.muted{color:#64748b;font-size:13px}
+.muted{color:#8fa3c0;font-size:13px}
 .grid{display:grid;gap:14px}
-label{display:block;font-size:13px;font-weight:bold;color:#334155;margin-bottom:5px}
-input,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;background:#fff}
-input:focus,select:focus{outline:2px solid #6366f1;border-color:#6366f1}
-input[readonly],input[disabled],select[disabled]{background:#eef2f7;color:#64748b;cursor:not-allowed}
+label{display:block;font-size:13px;font-weight:bold;color:#8fa3c0;margin-bottom:5px}
+input,select{width:100%;padding:10px 12px;border:1px solid #22304a;border-radius:8px;font-size:15px;background:#0b1220;color:#e6edf7}
+input:focus,select:focus{outline:2px solid #4f8cff;border-color:#4f8cff}
+input[readonly],input[disabled],select[disabled]{background:#0f172a;color:#8fa3c0;cursor:not-allowed}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .amount-box{background:#0f172a;color:#fff;border-radius:14px;padding:22px;text-align:center}
 .amount-box .big{font-size:36px;font-weight:bold;margin:6px 0}
-.amount-box .sub{color:#cbd5e1;font-size:13px}
-.merchant{display:flex;align-items:center;gap:14px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:14px 16px;margin-bottom:16px}
-.merchant .ico{width:44px;height:44px;border-radius:10px;background:#6366f1;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px}
+.amount-box .sub{color:#c7d2fe;font-size:13px}
+.merchant{display:flex;align-items:center;gap:14px;background:#0f172a;border:1px solid #22304a;border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.merchant .ico{width:44px;height:44px;border-radius:10px;background:#4f8cff;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:18px}
 .merchant b{font-size:16px}
 .banks{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
-.bank-opt{position:relative;background:#fff;border:2px solid #e2e8f0;border-radius:12px;padding:14px;cursor:pointer;transition:.15s;min-height:96px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;text-align:center}
-.bank-opt:hover{border-color:#a5b4fc;transform:translateY(-2px)}
+.bank-opt{position:relative;background:#0b1220;border:2px solid #22304a;border-radius:12px;padding:14px;cursor:pointer;transition:.15s;min-height:96px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;text-align:center}
+.bank-opt:hover{border-color:#4f8cff;transform:translateY(-2px)}
 .bank-opt input{position:absolute;opacity:0;pointer-events:none}
-.bank-opt.sel{border-color:#6366f1;background:#eef2ff;box-shadow:0 0 0 3px rgba(99,102,241,.2)}
-.bank-opt .pname{font-size:13px;font-weight:bold;color:#0f172a}
+.bank-opt.sel{border-color:#4f8cff;background:#0f172a;box-shadow:0 0 0 3px rgba(79,140,255,.2)}
+.bank-opt .pname{font-size:13px;font-weight:bold;color:#e6edf7}
 .btn{display:inline-block;padding:12px 22px;border-radius:9px;border:0;font-size:15px;font-weight:bold;cursor:pointer;text-decoration:none;text-align:center}
-.btn-primary{background:#4f46e5;color:#fff}
-.btn-primary:hover{background:#4338ca}
-.btn-ghost{background:#fff;color:#334155;border:1px solid #cbd5e1}
-.btn-danger{background:#fff;color:#dc2626;border:1px solid #fca5a5}
+.btn-primary{background:#4f8cff;color:#fff}
+.btn-primary:hover{background:#3b78e0}
+.btn-ghost{background:#131c2e;color:#e6edf7;border:1px solid #22304a}
+.btn-danger{background:#131c2e;color:#ef4444;border:1px solid #fca5a5}
 .btn-block{display:block;width:100%}
 .actions{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
-.note{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:10px 14px;font-size:13px;margin-top:14px}
-.error{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:14px}
-.ro{display:flex;justify-content:space-between;background:#eef2f7;border:1px dashed #cbd5e1;border-radius:10px;padding:11px 14px;font-size:14px;color:#334155}
-.ro b{color:#0f172a}
-.badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;background:#e0e7ff;color:#3730a3;font-weight:bold}
-.foot{margin:26px auto 40px;max-width:960px;padding:0 16px;color:#94a3b8;font-size:12px;text-align:center}
+.note{background:#0f172a;border:1px solid #22304a;color:#c7d2fe;border-radius:10px;padding:10px 14px;font-size:13px;margin-top:14px}
+.error{background:#1a0f0f;border:1px solid #fca5a5;color:#fca5a5;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.ro{display:flex;justify-content:space-between;background:#0f172a;border:1px dashed #22304a;border-radius:10px;padding:11px 14px;font-size:14px;color:#e6edf7}
+.ro b{color:#e6edf7}
+.badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;background:#0f172a;color:#e6edf7;font-weight:bold}
+.foot{margin:26px auto 40px;max-width:960px;padding:0 16px;color:#8fa3c0;font-size:12px;text-align:center}
 </style>
 </head>
 <body>
