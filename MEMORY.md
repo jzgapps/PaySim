@@ -65,10 +65,8 @@ paysim/
 - [x] Cliente Tauri: edición de usuarios y APIKeys (modales PATCH /v1/admin/users/{id} y /v1/admin/apikeys/{id})
 - [x] Cliente Tauri: exportar PDF de transacciones (impresión del navegador)
 - [x] API: nuevo endpoint PATCH /v1/admin/users/{id} para editar nombre/correo
-
-## Pendientes
-- [ ] Push de todos los cambios a main y gh-pages
-- [ ] Verificar compilación de API con nuevo endpoint
+- [x] Modo claro/oscuro en consola de APIKeys (gh-pages), sitio de prueba y retorno.html (oscuro por defecto)
+- [x] PDF recibo mejorado: encabezado banco, monto centrado, filas label: valor en misma línea
 
 ## Trampas / avisos
 - **Credenciales de prueba local:** PostgreSQL18 local con usuario `postgres` / contraseña `postgres`,
