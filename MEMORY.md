@@ -49,6 +49,9 @@ paysim/
 - 2026-12-06: **Fix redirección OAuth GH Pages.** `origin` ahora incluye `/PaySim` para que Google
   regrese a `https://jzgapps.github.io/PaySim/#session=...` en lugar de `https://jzgapps.github.io/`
   (404). **Cliente Tauri** compilado y ejecutándose (`npx tauri dev` terminó sin errores).
+- 2026-12-06: **Favicon SVG agregado** a la consola de APIKeys (`api/favicon.svg` en `gh-pages`)
+  y al sitio de prueba (`paysim-frontend/favicon.svg` en `main`). Ambos repos pusheados y desplegados.
+- 2026-12-06: **tauri.conf.json** con `bundle.active: true` para generar ejecutable Windows.
 
 ## Pendientes
 - [x] Consola estática site/ (GH Pages) — https://jzgapps.github.io/PaySim
@@ -57,6 +60,8 @@ paysim/
 - [x] Cliente Tauri Windows (client-windows/) — compilado y ejecutándose
 - [x] Despliegue API: api/Dockerfile + docker-compose.yml (servicio web, no serverless de Vercel)
 - [x] Despliegue Render: https://paysim-rbem.onrender.com
+- [x] Sitio de prueba: https://jzgapps.github.io/paysim-frontend/ + retorno.html
+- [x] Favicon en ambos sitios GH Pages
 
 ## Trampas / avisos
 - **Credenciales de prueba local:** PostgreSQL18 local con usuario `postgres` / contraseña `postgres`,
