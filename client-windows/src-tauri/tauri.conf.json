@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "identifier": "com.jzgapps.paysim.admin",
   "build": {
-    "frontendDist": "../"
+    "frontendDist": "../dist"
   },
   "app": {
     "windows": [
@@ -21,6 +21,6 @@
     }
   },
   "bundle": {
-    "active": false
+    "active": true
   }
 }
