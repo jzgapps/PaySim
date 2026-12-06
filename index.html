@@ -329,14 +329,14 @@ function ejemplo(){
 // --- Tema claro/oscuro (oscuro por defecto) ---
 const themeToggle = $('#theme-toggle');
 const htmlEl = document.documentElement;
-const savedTheme = localStorage.getItem('theme');
+const savedTheme = localStorage.getItem('paysim_console_theme');
 const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 const isDark = savedTheme === 'light' ? false : (savedTheme === 'dark' ? true : prefersDark);
 if (!isDark) htmlEl.classList.add('light');
 themeToggle.textContent = isDark ? '☀️' : '🌙';
 themeToggle.onclick = () => {
   const nowLight = htmlEl.classList.toggle('light');
-  localStorage.setItem('theme', nowLight ? 'light' : 'dark');
+  localStorage.setItem('paysim_console_theme', nowLight ? 'light' : 'dark');
   themeToggle.textContent = nowLight ? '🌙' : '☀️';
 };
 </script>
