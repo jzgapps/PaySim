@@ -116,3 +116,5 @@ paysim/
 - 2026-12-06: Favicon PaySim en todas las páginas: <link rel=icon> añadido a bank_base.html (faltaba) y ruta /favicon.ico (mismo SVG) para endpoints sin HTML (JSON/PDF).
 
 - 2026-12-06: Panel Tauri: eliminación reversible de usuarios. DELETE /v1/admin/users/{id} marca users.deleted_at, revoca APIKeys, cierra sesiones y conserva transacciones; login/APIKey rechazan usuarios eliminados. Migración 0002. Se añadieron manuales docs/DEPLOYMENT.md, API-SETUP.md, FRONTEND-PRUEBA.md, ADMINISTRATION.md y ALTERNATIVE-HOSTING.md; README enlaza todos. render.yaml documenta SMTP_USER/PASSWORD y ADMIN_EMAIL. Verificación local: cargo test 5/5, DELETE 204, deleted=t, revoked=t, historial=1. Tauri build completado: MSI y NSIS.
+
+- 2026-12-06: Último commit 6d5ab65 desplegado en Render y verificado: /health 200, GET /v1/admin/transactions.pdf 401 sin token (requiere ADMIN_TOKEN). Usuario probó el .exe con ADMIN_TOKEN real. Endpoint PDF del banco verificado en Render. SMTP queda sin configurar en Render (se configurará al cambiar de servidor). Todo subido a main. Releases v0.1.0 publicadas en jzgapps/PaySim y jzgapps/paysim-frontend.
