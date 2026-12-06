@@ -81,7 +81,7 @@
         {% for b in banks %}
         <label class="bank-opt {% if seleccionado == b.slug %}sel{% endif %}">
           <input type="radio" name="bank" value="{{ b.slug }}" {% if seleccionado == b.slug %}checked{% endif %} required>
-          {{ b.logo | safe }}
+          <img class="blogo" src="{{ base_url }}/logos/{{ b.slug }}" alt="{{ b.name }}">
           <span class="pname">{{ b.name }}</span>
         </label>
         {% endfor %}

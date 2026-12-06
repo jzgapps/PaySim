@@ -16,10 +16,25 @@ pub struct AppState {
     pub trm: Arc<TrmCache>,
 }
 
+async fn logo(axum::extract::Path(slug): axum::extract::Path<String>) -> axum::response::Response {
+    use axum::response::IntoResponse;
+    let bytes: &'static [u8] = match slug.as_str() {
+        "bancolombia" => include_bytes!("../logos/bancolombia.png"),
+        "bbva" => include_bytes!("../logos/bbva.png"),
+        "davivienda" => include_bytes!("../logos/davivienda.png"),
+        "bogota" => include_bytes!("../logos/banco_bogota.png"),
+        "popular" => include_bytes!("../logos/banco_popular.png"),
+        _ => return axum::http::StatusCode::NOT_FOUND.into_response(),
+    };
+    ([("content-type", "image/png"), ("cache-control", "public, max-age=86400")], bytes).into_response()
+}
+
 pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/", get(crate::handlers::index))
         .route("/health", get(|| async { "ok" }))
+        .route("/favicon.svg", get(|| async { ([("content-type", "image/svg+xml")], include_str!("../favicon.svg")) }))
+        .route("/logos/{slug}", get(logo))
         .route("/docs/API.md", get(crate::handlers::api_doc))
         // Auth consola (OAuth2 Google)
         .route("/auth/google", get(crate::handlers::google_login))

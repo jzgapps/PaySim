@@ -104,3 +104,5 @@ paysim/
 - 2026-12-06: paysim-frontend index.html: URL API y X-API-Key persisten en localStorage; campos de la sección 2 envueltos en div (label+input) para alinear bien; 'Respuesta de la API' sin número.
 
 - 2026-12-06: SMTP: nuevas variables SMTP_USER y SMTP_PASSWORD (se quitan espacios de la contraseña de aplicación de Google); SMTP_URL ahora puede ser solo smtps://smtp.gmail.com:465. Documentado en .env.example. Render: añadir SMTP_USER/SMTP_PASSWORD.
+
+- 2026-12-06: Selección de banco usa los PNG de logos/ (copiados a api/logos, servidos en GET /logos/{slug}; también se añadió la ruta /favicon.svg que faltaba). Logos en caja blanca 48px object-fit:contain; banco elegido resaltado con borde verde (:has(input:checked)).
