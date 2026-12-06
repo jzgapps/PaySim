@@ -11,19 +11,19 @@ fn familia() -> anyhow::Result<genpdf::fonts::FontFamily<genpdf::fonts::FontData
     Ok(genpdf::fonts::FontFamily {
         regular: genpdf::fonts::FontData::new(
             include_bytes!("../fonts/arial.ttf").to_vec(),
-            Some(printpdf::BuiltinFont::Helvetica),
+            None,
         )?,
         bold: genpdf::fonts::FontData::new(
             include_bytes!("../fonts/arialbd.ttf").to_vec(),
-            Some(printpdf::BuiltinFont::HelveticaBold),
+            None,
         )?,
         italic: genpdf::fonts::FontData::new(
             include_bytes!("../fonts/arial.ttf").to_vec(),
-            Some(printpdf::BuiltinFont::HelveticaOblique),
+            None,
         )?,
         bold_italic: genpdf::fonts::FontData::new(
             include_bytes!("../fonts/arialbd.ttf").to_vec(),
-            Some(printpdf::BuiltinFont::HelveticaBoldOblique),
+            None,
         )?,
     })
 }
@@ -121,18 +121,14 @@ pub fn generar(bank: &Bank, txn: &TxnRow, fecha: &str) -> anyhow::Result<Vec<u8>
 
     // Monto grande centrado
     doc.push(Paragraph::new(StyledString::new("PAGO EXITOSO".to_string(), Style::new().with_font_size(13).bold())).aligned(center));
-    doc.push(Paragraph::new(StyledString::new(fmt_cop(txn.amount_cop), Style::new().with_font_size(28).bold())).aligned(center));
+    doc.push(Break::new(1));
+    doc.push(Paragraph::new(StyledString::new(fmt_cop(txn.amount_cop), Style::new().with_font_size(26).bold())).aligned(center));
+    doc.push(Break::new(0.8));
     doc.push(Paragraph::new(StyledString::new(fecha.to_string(), Style::new().with_font_size(10))).aligned(center));
     doc.push(Break::new(2));
 
-    // Helper: fila label: valor en la misma línea
-    let fila = |k: &str, v: &str| {
-        let texto = format!("{}: {}", k, v);
-        Paragraph::new(StyledString::new(texto, Style::new().with_font_size(10))).aligned(left)
-    };
-
     let cuenta = cuenta_de_documento(&txn.doc_number);
-    let ultimos4: String = cuenta.chars().rev().take(4).collect::<Vec<_>>().into_iter().rev().collect();
+    let ultimos4: String = cuenta.chars().filter(|c| c.is_ascii_digit()).collect::<Vec<_>>().into_iter().rev().take(4).collect::<Vec<_>>().into_iter().rev().collect();
 
     let filas: Vec<(&str, String)> = vec![
         ("No. comprobante", txn.reference.clone()),
@@ -158,18 +154,25 @@ pub fn generar(bank: &Bank, txn: &TxnRow, fecha: &str) -> anyhow::Result<Vec<u8>
         ("Estado", "EXITOSO".into()),
     ];
 
+    use genpdf::Element;
+    let mut tabla = genpdf::elements::TableLayout::new(vec![2, 3]);
+    tabla.set_cell_decorator(genpdf::elements::FrameCellDecorator::new(false, false, true));
     for (k, v) in filas {
-        doc.push(fila(&k, &v));
-        doc.push(Break::new(0.5));
+        tabla
+            .row()
+            .element(Paragraph::new(StyledString::new(k.to_string(), Style::new().with_font_size(10).bold())).padded(genpdf::Margins::trbl(2, 2, 2, 0)))
+            .element(Paragraph::new(StyledString::new(v, Style::new().with_font_size(10))).aligned(Alignment::Right).padded(genpdf::Margins::trbl(2, 0, 2, 2)))
+            .push()
+            .map_err(|e| anyhow::anyhow!("{e}"))?;
     }
+    doc.push(tabla);
 
-    doc.push(Break::new(1));
+    doc.push(Break::new(1.5));
     doc.push(Paragraph::new(StyledString::new(
         "-----------------------------------------------------------------------------".to_string(),
         Style::new().with_font_size(8),
     )).aligned(center));
     doc.push(Break::new(1));
-
     // Pie de página
     doc.push(Paragraph::new(
         StyledString::new(

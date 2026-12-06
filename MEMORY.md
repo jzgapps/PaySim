@@ -108,3 +108,5 @@ paysim/
 - 2026-12-06: Selección de banco usa los PNG de logos/ (copiados a api/logos, servidos en GET /logos/{slug}; también se añadió la ruta /favicon.svg que faltaba). Logos en caja blanca 48px object-fit:contain; banco elegido resaltado con borde verde (:has(input:checked)).
 
 - 2026-12-06: Logos PNG en todas las páginas del banco (bank_base/bank_login); fix 500 en /reenviar (el Location llevaba 'ó' sin codificar: ahora %C3%B3); el código OTP se muestra siempre en /otp (modo demo); timeout SMTP de 10 s. Pendiente: Render free bloquea puertos SMTP (25/465/587) -> el correo Gmail no sale; usar API HTTP (Resend/Brevo) o plan de pago.
+
+- 2026-12-06: Recibo PDF rehecho: fuentes Arial subseteadas (16 KB c/u, api/fonts) y embebidas (sin BuiltinFont: el espaciado de letras era enorme), monto sin solapes, datos en tabla de 2 columnas, últimos 4 dígitos solo numéricos. Verificado renderizando con PyMuPDF. Carpetas /recibos y /logos de la raíz sacadas del repo (git rm --cached + .gitignore; siguen en disco); los logos usados viven en api/logos. SMTP_URL se vaciará en Render por ahora.
