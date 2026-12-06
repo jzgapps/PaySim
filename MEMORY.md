@@ -75,6 +75,11 @@ paysim/
 - [x] API: nuevo endpoint `GET /v1/admin/config` para obtener email del admin (público)
 - [x] Consola de APIKeys: al editar una APIKey, muestra mensaje con los datos para enviar al admin por correo (obtiene email de `/v1/admin/config`)
 - [x] Consola de APIKeys: removido todo uso de ADMIN_TOKEN
+- [x] Fondo oscuro #0b1220 en landing page de API (api/templates/base.html e index.html)
+- [x] Fondo oscuro #0b1220 en consola de APIKeys (gh-pages)
+- [x] Fondo oscuro #0b1220 en sitio de prueba y retorno.html (paysim-frontend)
+- [x] Quitado modo claro/oscuro de todos los sitios (fondo oscuro fijo)
+- [x] Cliente Tauri Windows .exe compilado (target/release/paysim-admin.exe)
 
 ## Trampas / avisos
 - **Credenciales de prueba local:** PostgreSQL18 local con usuario `postgres` / contraseña `postgres`,
