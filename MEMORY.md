@@ -71,6 +71,7 @@ paysim/
 - [x] AGENTS.md: regla para cerrar Tauri antes de ejecutar tauri build
 - [x] Consola de APIKeys (gh-pages) desplegada y funcionando: https://jzgapps.github.io/PaySim/
 - [x] Fix: `await` fuera de función async en `setTimeout` del modal editar APIKey (causaba error de sintaxis que rompía todo el sitio)
+- [x] Fix: `k is not defined` en onclick de botón "Editar" de APIKey en consola GH Pages
 
 ## Trampas / avisos
 - **Credenciales de prueba local:** PostgreSQL18 local con usuario `postgres` / contraseña `postgres`,
